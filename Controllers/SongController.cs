@@ -19,6 +19,19 @@ public class SongController : Controller
     private string? Email => HttpContext.Session.GetString("Email");
     private SongFile? CurrentSong => Email == null ? null : _store.Get(Email);
 
+
+    // File types to accept.
+    // Also the content type to send back on Download.
+    private static readonly Dictionary<string, string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".mp3"] = "audio/mpeg",
+        [".png"] = "image/png",
+        [".jpg"] = "image/jpeg",
+        [".jpeg"] = "image/jpeg",
+        [".wav"] = "audio/wav",
+    };
+
+
     // INSERTING FILE
 
     [HttpGet]
@@ -36,8 +49,8 @@ public class SongController : Controller
         if (Email == null) return RedirectToAction("Login", "Account");
 
         // validation ([Required] on File covers "no file picked")
-        if (model.File != null && !model.File.FileName.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase))
-            ModelState.AddModelError(nameof(model.File), "Please select an .mp3 file");
+        if (model.File != null && !AllowedTypes.ContainsKey(Path.GetExtension(model.File.FileName)))
+            ModelState.AddModelError(nameof(model.File), "Please select an .mp3, .png, .jpg or .wav file");
 
         if (!ModelState.IsValid)
             return View(model);
@@ -115,6 +128,7 @@ public class SongController : Controller
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
 
-        return File(song.Data, "audio/mpeg", song.FileName);
+        var contentType = AllowedTypes.GetValueOrDefault(Path.GetExtension(song.FileName), "application/octet-stream");
+        return File(song.Data, contentType, song.FileName);
     }
 }
