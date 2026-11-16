@@ -1,0 +1,29 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - MP3 Editor</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@* Grey backdrop for the dialog screens, white for the metadata page *@
+<body class="@(ViewData["Page"] ?? "backdrop")">
+
+    @if (Context.Session.GetString("Email") is string email)
+    {
+        <div class="topbar right">
+            <span class="muted">@email</span>
+            <a asp-controller="Account" asp-action="Logout" class="btn btn-sm">Log out</a>
+        </div>
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

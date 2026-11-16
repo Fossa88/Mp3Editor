@@ -1,0 +1,36 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@model MetadataViewModel
+@{
+    ViewData["Title"] = Model.FileName;
+    ViewData["Page"] = "page";
+}
+
+<h2>@Model.FileName</h2>
+
+@foreach (var field in Model.Fields)
+{
+    <div class="field-card">
+        <h3>@field.Label</h3>
+
+        @if (field.IsEditing)
+        {
+            <form asp-action="Update" method="post" class="edit-row">
+                <input type="hidden" name="field" value="@field.Key" />
+                <input type="text" name="value" value="@field.Value" aria-label="@field.Label" autofocus />
+                <button type="submit" class="btn btn-sm btn-dark">Save</button>
+                <a asp-action="Metadata" class="btn btn-sm">Cancel</a>
+            </form>
+        }
+        else
+        {
+            <p class="muted">@field.DisplayValue</p>
+            <a asp-action="Metadata" asp-route-edit="@field.Key" class="btn btn-sm">Edit</a>
+        }
+    </div>
+}
+
+<form asp-action="Recompile" method="post">
+    <button type="submit" class="btn btn-sm">Recompile</button>
+</form>

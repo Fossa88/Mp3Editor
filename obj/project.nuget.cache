@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "yTN2ptrR6G4=",
+  "success": true,
+  "projectFilePath": "/Users/jbath/Downloads/BCIT/BCIT (Term 4)/COMP 4952 (HCI)/Mp3Editor/Mp3Editor.csproj",
+  "expectedPackageFiles": [
+    "/Users/jbath/.nuget/packages/microsoft.netcore.app.ref/8.0.34/microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
+    "/Users/jbath/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.34/microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512",
+    "/Users/jbath/.nuget/packages/microsoft.netcore.app.host.osx-arm64/8.0.34/microsoft.netcore.app.host.osx-arm64.8.0.34.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,32 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@model LoginViewModel
+@{
+    ViewData["Title"] = Model.IsRegister ? "Register" : "Log in";
+}
+
+<div class="modal-card">
+    <a asp-controller="Home" asp-action="Index" class="close" aria-label="Close">&times;</a>
+    <h3>@ViewData["Title"]</h3>
+
+    <form asp-action="Submit" method="post" novalidate>
+        <input type="hidden" asp-for="IsRegister" />
+
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email" type="email" />
+
+        <label asp-for="Password">Password</label>
+        <input asp-for="Password" type="password" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <p class="error">Please enter your information</p>
+        }
+
+        <div class="actions-left">
+            <button type="submit" class="btn">@(Model.IsRegister ? "Register" : "Log in")</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-dark">Back</a>
+        </div>
+    </form>
+</div>

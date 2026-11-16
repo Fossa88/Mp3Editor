@@ -1,0 +1,120 @@
+// Author: Jay, Josh
+// I acknowledge that this file was made with the help of claude.
+
+using Microsoft.AspNetCore.Mvc;
+using Mp3Editor.Models;
+using Mp3Editor.Services;
+using Mp3Editor.ViewModels;
+
+namespace Mp3Editor.Controllers;
+
+// Model (SongFile) -> controller -> ViewModel -> view.
+// Views never see SongFile directly.
+public class SongController : Controller
+{
+    private readonly SongStore _store;
+
+    public SongController(SongStore store) => _store = store;
+
+    private string? Email => HttpContext.Session.GetString("Email");
+    private SongFile? CurrentSong => Email == null ? null : _store.Get(Email);
+
+    // INSERTING FILE
+
+    [HttpGet]
+    public IActionResult Upload()
+    {
+        // validation
+        if (Email == null) return RedirectToAction("Login", "Account");
+        return View(new UploadViewModel());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Upload(UploadViewModel model)
+    {
+        // validation
+        if (Email == null) return RedirectToAction("Login", "Account");
+
+        // validation ([Required] on File covers "no file picked")
+        if (model.File != null && !model.File.FileName.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase))
+            ModelState.AddModelError(nameof(model.File), "Please select an .mp3 file");
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        using var stream = new MemoryStream();
+        await model.File!.CopyToAsync(stream);
+
+        // New uploads start with no metadata,
+        // so every field shows "N/A"
+        _store.Save(Email, new SongFile
+        {
+            FileName = Path.GetFileName(model.File.FileName),
+            Data = stream.ToArray()
+        });
+
+        return RedirectToAction(nameof(Metadata));
+    }
+
+    // THE METADATA
+
+    // /Song/Metadata?edit=Title turns that card into a text box
+    public IActionResult Metadata(string? edit)
+    {
+        // validation
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+
+        // Model -> ViewModel: build one card per field
+        FieldViewModel Field(string key, string label, string? value) =>
+            new() { Key = key, Label = label, Value = value, IsEditing = key == edit };
+
+        var model = new MetadataViewModel
+        {
+            FileName = song.FileName,
+            Fields =
+            [
+                Field("Title", "Song Title", song.Title),
+                Field("Artist", "Artist", song.Artist),
+                Field("ReleaseDate", "Release Date", song.ReleaseDate),
+            ]
+        };
+
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Update(string field, string? value)
+    {
+        // validation
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+
+        switch (field)
+        {
+            case "Title": song.Title = value; break;
+            case "Artist": song.Artist = value; break;
+            case "ReleaseDate": song.ReleaseDate = value; break;
+        }
+
+        return RedirectToAction(nameof(Metadata));
+    }
+
+    //  Recompile & Download
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Recompile()
+    {
+        // validation
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+
+        // Prototype: no real tags yet, just shows "File Recompiled"
+        return View(new RecompileViewModel { FileName = song.FileName });
+    }
+
+    public IActionResult Download()
+    {
+        // validation
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+
+        return File(song.Data, "audio/mpeg", song.FileName);
+    }
+}

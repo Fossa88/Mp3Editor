@@ -1,0 +1,131 @@
+/* Author: Jay, Josh */
+/* I acknowledge that this file was made with the help of claude. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: #111;
+}
+
+/* Grey screen with a centred card (login, insert file, recompiled) */
+body.backdrop { background: #d4d4d4; }
+body.backdrop main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* White full page (metadata) */
+body.page { background: #fff; }
+body.page main { max-width: 760px; margin: 0 auto; padding: 56px 24px; }
+
+/* ---------- Top bar ---------- */
+.topbar { position: fixed; top: 12px; left: 12px; display: flex; gap: 6px; align-items: center; }
+.topbar.right { left: auto; right: 12px; }
+
+/* ---------- Cards ---------- */
+.modal-card {
+    position: relative;
+    width: 380px;
+    max-width: 100%;
+    padding: 20px;
+    background: #fff;
+    border: none;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+.modal-card h3 { margin: 0 0 6px; font-size: 16px; }
+dialog::backdrop { background: rgba(0, 0, 0, .25); }
+
+.close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: none;
+    border: 0;
+    font-size: 20px;
+    line-height: 1;
+    color: #111;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.field-card { border: 1px solid #e5e5e5; border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+.field-card h3 { margin: 0; font-size: 15px; }
+h2 { font-size: 16px; margin: 0 0 32px; }
+
+/* ---------- Text ---------- */
+.small { font-size: 12px; margin: 0 0 10px; }
+.muted { font-size: 12px; color: #777; margin: 2px 0 8px; }
+.error { display: block; font-size: 12px; color: #e00; margin: 12px 0 0; }
+.field-validation-valid { display: none; }   /* hides the error span when there's no error */
+
+/* ---------- Form controls ---------- */
+label { display: block; font-size: 12px; margin: 12px 0 4px; }
+
+input[type=text], input[type=email], input[type=password] {
+    width: 100%;
+    padding: 8px;
+    font: inherit;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.edit-row { display: flex; gap: 8px; margin-top: 8px; }
+
+.btn {
+    display: inline-block;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 13px;
+    color: #111;
+    background: #eee;
+    border: 1px solid #999;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover { background: #e2e2e2; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-dark { background: #222; color: #fff; border-color: #222; }
+.btn-dark:hover { background: #000; }
+.btn-sm { padding: 3px 8px; font-size: 12px; }
+.btn:focus-visible, .dropzone:focus-within { outline: 2px solid #4a90e2; outline-offset: 2px; }
+
+.actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.actions-left { display: flex; gap: 8px; margin-top: 16px; }
+
+/* File name chip + Upload File box */
+.chip {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 4px 8px;
+    font-size: 12px;
+    background: #eee;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 150px;
+    margin: 12px 0 0;
+    padding: 18px 10px;
+    font-size: 13px;
+    text-align: center;
+    word-break: break-all;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    cursor: pointer;
+}
+.dropzone:hover { background: #fafafa; }

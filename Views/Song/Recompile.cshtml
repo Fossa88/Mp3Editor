@@ -1,0 +1,17 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@model RecompileViewModel
+@{
+    ViewData["Title"] = "File Recompiled";
+}
+
+<div class="modal-card">
+    <a asp-action="Metadata" class="close" aria-label="Close">&times;</a>
+    <h3>File Recompiled</h3>
+    <p class="small">@Model.FileName</p>
+    <div class="actions-left">
+        <a asp-action="Download" class="btn btn-sm">Download</a>
+        <a asp-action="Metadata" class="btn btn-sm btn-dark">Back</a>
+    </div>
+</div>

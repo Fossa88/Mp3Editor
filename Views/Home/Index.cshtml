@@ -1,0 +1,21 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="topbar">
+    <a asp-controller="Account" asp-action="Login" class="btn btn-sm">Log in</a>
+    <a asp-controller="Account" asp-action="Register" class="btn btn-sm">Register</a>
+</div>
+
+@* Locked until the user logs in: both buttons send them to Log in *@
+<div class="modal-card">
+    <h3>Insert file</h3>
+    <p class="small">Please select a file</p>
+    <a asp-controller="Account" asp-action="Login" class="btn btn-sm">Select File</a>
+    <div class="actions">
+        <a asp-controller="Account" asp-action="Login" class="btn btn-sm">Submit</a>
+    </div>
+</div>
