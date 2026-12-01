@@ -12,21 +12,27 @@ namespace Mp3Editor.Controllers;
 // Views never see SongFile directly.
 public class SongController : Controller
 {
+    private const long MaximumUploadSizeBytes = 100L * 1024 * 1024;
+    private const long UploadRequestSizeLimitBytes = MaximumUploadSizeBytes + 1024 * 1024;
+
     private readonly SongStore _store;
     private readonly Mp3MetadataService _metadataService;
     private readonly PngMetadataService _pngMetadataService;
     private readonly ImageCompressionService _imageCompressionService;
+    private readonly VideoCompressionService _videoCompressionService;
 
     public SongController(
         SongStore store,
         Mp3MetadataService metadataService,
         PngMetadataService pngMetadataService,
-        ImageCompressionService imageCompressionService)
+        ImageCompressionService imageCompressionService,
+        VideoCompressionService videoCompressionService)
     {
         _store = store;
         _metadataService = metadataService;
         _pngMetadataService = pngMetadataService;
         _imageCompressionService = imageCompressionService;
+        _videoCompressionService = videoCompressionService;
     }
 
     private string? Username => HttpContext.Session.GetString("Username");
@@ -42,7 +48,8 @@ public class SongController : Controller
         [".jpg"] = "image/jpeg",
         [".jpeg"] = "image/jpeg",
         [".heif"] = "image/heif",
-        [".heic"] = "image/heic"
+        [".heic"] = "image/heic",
+        [".mp4"] = "video/mp4"
     };
 
 
@@ -56,21 +63,23 @@ public class SongController : Controller
         return View(new UploadViewModel());
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Upload(UploadViewModel model)
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(UploadRequestSizeLimitBytes)]
+    public async Task<IActionResult> Upload(UploadViewModel model, CancellationToken cancellationToken)
     {
         // validation
         if (Username == null) return RedirectToAction("Login", "Account");
 
         // validation ([Required] on File covers "no file picked")
         if (model.File != null && !AllowedTypes.ContainsKey(Path.GetExtension(model.File.FileName)))
-            ModelState.AddModelError(nameof(model.File), "Please select an MP3, PNG, JPG, or HEIF image.");
+            ModelState.AddModelError(nameof(model.File), "Please select an MP3, MP4, PNG, JPG, or HEIF image.");
+        if (model.File?.Length > MaximumUploadSizeBytes)
+            ModelState.AddModelError(nameof(model.File), "Files must be 100 MB or smaller.");
 
         if (!ModelState.IsValid)
             return View(model);
 
         using var stream = new MemoryStream();
-        await model.File!.CopyToAsync(stream);
+        await model.File!.CopyToAsync(stream, cancellationToken);
 
         var fileName = Path.GetFileName(model.File!.FileName);
         var data = stream.ToArray();
@@ -84,7 +93,9 @@ public class SongController : Controller
                     ? _pngMetadataService.Read(data, fileName)
                     : null;
 
-            if (metadata is null)
+            if (IsMp4Extension(extension))
+                await _videoCompressionService.ValidateAsync(data, cancellationToken);
+            else if (metadata is null)
                 _imageCompressionService.Validate(data, extension);
 
             _store.Save(Username, new SongFile
@@ -98,7 +109,7 @@ public class SongController : Controller
         }
         catch (TagLib.CorruptFileException)
         {
-            ModelState.AddModelError(nameof(model.File), "The selected file is not a readable MP3 or image.");
+            ModelState.AddModelError(nameof(model.File), "The selected file is not a readable supported file.");
             return View(model);
         }
         catch (TagLib.UnsupportedFormatException)
@@ -108,9 +119,12 @@ public class SongController : Controller
         }
         catch (InvalidDataException)
         {
-            ModelState.AddModelError(nameof(model.File), "The selected file is not a valid supported image.");
+            ModelState.AddModelError(nameof(model.File), "The selected file is not a valid supported image or MP4 video.");
             return View(model);
         }
+
+        if (IsMp4Extension(extension))
+            return RedirectToAction(nameof(VideoEditor));
 
         return ImageCompressionService.IsSupportedExtension(extension)
             ? RedirectToAction(nameof(ImageEditor))
@@ -125,6 +139,8 @@ public class SongController : Controller
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
 
+        if (IsMp4Extension(Path.GetExtension(song.FileName)))
+            return RedirectToAction(nameof(VideoEditor));
         if (ImageCompressionService.IsSupportedExtension(Path.GetExtension(song.FileName)))
             return RedirectToAction(nameof(ImageEditor));
 
@@ -140,6 +156,8 @@ public class SongController : Controller
     public IActionResult ImageEditor(int compressionStrength = 50)
     {
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        if (IsMp4Extension(Path.GetExtension(song.FileName)))
+            return RedirectToAction(nameof(VideoEditor));
         if (!ImageCompressionService.IsSupportedExtension(Path.GetExtension(song.FileName)))
             return RedirectToAction(nameof(Metadata));
 
@@ -149,6 +167,19 @@ public class SongController : Controller
             CompressionStrength = Math.Clamp(compressionStrength, 0, 100),
             IsPng = Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase),
             IsHeif = ImageCompressionService.IsHeifExtension(Path.GetExtension(song.FileName))
+        });
+    }
+
+    public IActionResult VideoEditor(int compressionStrength = 50)
+    {
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        if (!IsMp4Extension(Path.GetExtension(song.FileName)))
+            return RedirectToAction(nameof(Metadata));
+
+        return View(new VideoEditorViewModel
+        {
+            FileName = song.FileName,
+            CompressionStrength = Math.Clamp(compressionStrength, 0, 100)
         });
     }
 
@@ -162,6 +193,16 @@ public class SongController : Controller
         Response.Headers.CacheControl = "no-store";
         var preview = _imageCompressionService.CreatePreview(song.Data, extension);
         return File(preview.Data, preview.ContentType);
+    }
+
+    public IActionResult PreviewVideo()
+    {
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        if (!IsMp4Extension(Path.GetExtension(song.FileName)))
+            return BadRequest();
+
+        Response.Headers.CacheControl = "no-store";
+        return File(song.Data, "video/mp4", enableRangeProcessing: true);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -200,6 +241,8 @@ public class SongController : Controller
     {
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        if (IsMp4Extension(Path.GetExtension(song.FileName)))
+            return RedirectToAction(nameof(VideoEditor));
         if (!Path.GetExtension(song.FileName).Equals(".mp3", StringComparison.OrdinalIgnoreCase))
             return RedirectToAction(nameof(ImageEditor));
 
@@ -262,6 +305,44 @@ public class SongController : Controller
         return RedirectToAction(nameof(ImageEditor), new { compressionStrength });
     }
 
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CompressVideo(int compressionStrength, CancellationToken cancellationToken)
+    {
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        if (!IsMp4Extension(Path.GetExtension(song.FileName)))
+            return BadRequest();
+        if (compressionStrength is < 0 or > 100)
+            return BadRequest();
+
+        try
+        {
+            song.Data = await _videoCompressionService.CompressAsync(
+                song.Data,
+                compressionStrength,
+                cancellationToken);
+        }
+        catch (InvalidDataException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View(nameof(VideoEditor), new VideoEditorViewModel
+            {
+                FileName = song.FileName,
+                CompressionStrength = compressionStrength
+            });
+        }
+        catch (TimeoutException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View(nameof(VideoEditor), new VideoEditorViewModel
+            {
+                FileName = song.FileName,
+                CompressionStrength = compressionStrength
+            });
+        }
+
+        return RedirectToAction(nameof(VideoEditor), new { compressionStrength });
+    }
+
     public IActionResult Download()
     {
         // validation
@@ -283,4 +364,7 @@ public class SongController : Controller
             Field("ReleaseDate", "Release Date", song.ReleaseDate)
         ];
     }
+
+    private static bool IsMp4Extension(string extension) =>
+        extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase);
 }

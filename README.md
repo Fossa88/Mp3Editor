@@ -25,12 +25,12 @@ credentials in environment configuration and out of source control.
 
 ## Flow
 Home (Log in / Register) → Log in or Register form (invalid credentials and validation errors are shown)
-→ Insert file (Select File pop-up → Upload File → Submit) → Metadata page (Song Title / Artist / Release Date, N/A until edited)
-→ Edit a field → Recompile → File Recompiled (Download / Back)
+→ Insert file (Select File pop-up → Upload File → Submit) → MP3 metadata editor, PNG/JPG/HEIF/HEIC image compressor, or MP4 video compressor → Download the result
 
 ## Prototype shortcuts
 - Uploaded file is kept in memory, so it's gone when the app restarts.
-- MP3 metadata is edited and recompiled; PNG, JPG, and HEIF/HEIC uploads open a separate image editor with a lossy compression slider and download. PNG compression reduces its color palette; JPG and HEIF/HEIC use lower encoding quality at stronger settings. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
+- MP3 metadata is edited and recompiled; PNG, JPG, HEIF/HEIC, and MP4 uploads open format-specific compression editors. Uploads are limited to 100 MB. MP4 compression uses the bundled Windows FFmpeg executable, encoding video as H.264 and audio as AAC. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
+- The bundled FFmpeg build is GPL-3.0-or-later (including its GPL-enabled H.264 encoder). Review its [license](https://ffmpeg.org/legal.html) and corresponding-source obligations before redistributing the app. The Windows executable is about 232 MB unpacked and is provided by [Soenneker.Libraries.FFmpeg](https://www.nuget.org/packages/Soenneker.Libraries.FFmpeg); its build source is available from [Gyan's FFmpeg builds](https://github.com/GyanD/codexffmpeg).
 
 ## Structure
 Data flows Model → Controller → ViewModel → View. Views only ever get a ViewModel.
@@ -38,6 +38,6 @@ Data flows Model → Controller → ViewModel → View. Views only ever get a Vi
 - Services/SongStore.cs — in-memory storage
 - Controllers/ — HomeController, AccountController, SongController (map SongFile into ViewModels)
 - ViewModels/ — LoginViewModel, UploadViewModel, MetadataViewModel (+ FieldViewModel), RecompileViewModel
-- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/ImageEditor, Song/Recompile, Shared/_Layout
+- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/ImageEditor, Song/VideoEditor, Song/Recompile, Shared/_Layout
 - wwwroot/css/site.css — styling
 # Mp3Editor

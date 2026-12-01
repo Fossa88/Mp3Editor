@@ -550,6 +550,13 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     background: #fff;
     border: 2px solid var(--sand);
 }
+.image-preview video {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    margin: .75rem auto 0;
+    background: #000;
+}
 
 /* ---------- Settings pop-up ---------- */
 .user-pill { max-width: 16rem; cursor: pointer; }

@@ -11,6 +11,7 @@
     <PackageReference Include="Heic.NET" Version="0.1.9" />
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="Soenneker.Libraries.FFmpeg" Version="11.0.1229" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
 

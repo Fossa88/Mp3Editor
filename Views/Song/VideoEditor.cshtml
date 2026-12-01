@@ -1,0 +1,51 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@model VideoEditorViewModel
+@{
+    ViewData["Title"] = Model.FileName;
+    ViewData["Page"] = "page";
+}
+
+<section class="sheet" aria-labelledby="videoFile">
+    <p class="eyebrow">Step 2 · Compress video</p>
+    <h1 id="videoFile" class="file-name">@Model.FileName</h1>
+    <p class="lede">Choose a compression strength, compress the MP4, then download it.</p>
+
+    <div asp-validation-summary="All" class="error" role="alert"></div>
+
+    <section class="field-card image-compression" aria-labelledby="compressTitle">
+        <h2 id="compressTitle">Video compression strength</h2>
+        <form asp-action="CompressVideo" method="post">
+            <label for="compressionStrength" class="strength-label">
+                Strength <output id="compressionStrengthValue" for="compressionStrength">@Model.CompressionStrength%</output>
+            </label>
+            <input id="compressionStrength" name="compressionStrength" type="range"
+                   min="0" max="100" step="1" value="@Model.CompressionStrength" />
+            <p class="lede">
+                Higher strength reduces video quality more to shrink the file. Audio is converted to AAC.
+            </p>
+            <div class="actions">
+                <button type="submit" class="btn">Compress Video</button>
+                <a asp-action="Download" class="btn btn-dark">Download Video</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="field-card image-preview" aria-labelledby="previewTitle">
+        <h2 id="previewTitle">Video preview</h2>
+        <video controls preload="metadata" src="@Url.Action("PreviewVideo", "Song")">
+            Your browser does not support MP4 video playback.
+        </video>
+    </section>
+</section>
+
+@section Scripts {
+    <script>
+        const compressionStrength = document.getElementById("compressionStrength");
+        const compressionStrengthValue = document.getElementById("compressionStrengthValue");
+        compressionStrength.addEventListener("input", () => {
+            compressionStrengthValue.value = `${compressionStrength.value}%`;
+        });
+    </script>
+}
