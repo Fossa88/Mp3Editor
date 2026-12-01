@@ -8,6 +8,12 @@ public class SongFile
     public string FileName { get; set; } = "";
     public byte[] Data { get; set; } = [];
 
+    // The file exactly as uploaded. Compressing always starts from this (so it doesn't stack up),
+    // and "Reset to original" puts it back.
+    public byte[] OriginalData { get; set; } = [];
+    public string OriginalFileName { get; set; } = "";
+    public bool IsCompressed { get; set; }
+
     // Song details (see SongDetails.All). null/empty = the file doesn't have it, so no card is shown.
     public string? Title { get; set; }
     public string? Artist { get; set; }
@@ -32,8 +38,8 @@ public class SongFile
         _ => null
     };
 
-    // Returns false if the key isn't a detail we support
-    public bool SetDetail(string key, string? value)
+    // An empty value removes the detail
+    public void SetDetail(string key, string? value)
     {
         value = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         switch (key)
@@ -45,8 +51,6 @@ public class SongFile
             case "Genre": Genre = value; break;
             case "TrackNumber": TrackNumber = value; break;
             case "Composer": Composer = value; break;
-            default: return false;
         }
-        return true;
     }
 }

@@ -10,18 +10,12 @@
 <section class="sheet" aria-labelledby="imageFile">
     <p class="eyebrow">Step 2 · Compress image</p>
     <h1 id="imageFile" class="file-name">@Model.FileName</h1>
-    <p class="lede">Pick a strength, compress, then download the smaller image.</p>
-
-    <div asp-validation-summary="All" class="error" role="alert"></div>
+    <p class="lede">Pick a strength or a target size, compress, then download the smaller image.</p>
 
     <section class="field-card image-compression" aria-labelledby="compressTitle">
-        <h2 id="compressTitle">Image compression strength</h2>
+        <h2 id="compressTitle">Compress image</h2>
         <form asp-action="CompressImage" method="post">
-            <label for="compressionStrength" class="strength-label">
-                Strength <output id="compressionStrengthValue" for="compressionStrength">@Model.CompressionStrength%</output>
-            </label>
-            <input id="compressionStrength" name="compressionStrength" type="range"
-                   min="0" max="100" step="1" value="@Model.CompressionStrength" />
+            <partial name="_CompressControls" model="Model.Compress" />
             @if (Model.IsPng)
             {
                 <p class="lede">
@@ -44,6 +38,10 @@
             }
             <div class="actions">
                 <button type="submit" class="btn">Compress Image</button>
+                @if (Model.Compress.IsCompressed)
+                {
+                    <button type="submit" class="btn" asp-action="ResetCompression">Reset to original</button>
+                }
                 <a asp-action="Download" class="btn btn-dark">Download Image</a>
             </div>
         </form>
@@ -54,13 +52,3 @@
         <img src="@Url.Action("PreviewImage", "Song")" alt="Preview of @Model.FileName" />
     </section>
 </section>
-
-@section Scripts {
-    <script>
-        const compressionStrength = document.getElementById("compressionStrength");
-        const compressionStrengthValue = document.getElementById("compressionStrengthValue");
-        compressionStrength.addEventListener("input", () => {
-            compressionStrengthValue.value = `${compressionStrength.value}%`;
-        });
-    </script>
-}

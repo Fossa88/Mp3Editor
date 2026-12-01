@@ -4,7 +4,9 @@
 /* Look and feel borrowed from our StormHacks 2026 project:
    cream paper, Gaegu hand-written font, dark-ink borders and hard offset shadows. */
 
+/* ---------- Colors (light, then dark from the Settings pop-up) ---------- */
 :root {
+    color-scheme: light;
     --cream: #f9f6f1;     /* page background */
     --paper: #eeebe4;     /* soft cards, hover */
     --ink: #473c21;       /* text, dark buttons, card borders */
@@ -16,7 +18,20 @@
     --badge: #cbbe9f;     /* step number circles */
     --font: "Gaegu", sans-serif;
 }
+[data-theme="dark"] {
+    color-scheme: dark;
+    --cream: #1d1a15;
+    --paper: #2a251d;
+    --ink: #f1e8d6;
+    --brown: #c9b68e;
+    --olive: #a8925e;
+    --sand: #6f6145;
+    --shadow: #6b5a35;
+    --line: #3b3428;
+    --badge: #4d422e;
+}
 
+/* ---------- Page ---------- */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -62,7 +77,7 @@ body.backdrop main > * {         /* lets long file names shrink instead of widen
     min-width: 0;
 }
 
-/* Full pages (home, metadata) */
+/* Full pages (home, file pages) */
 body.page main {
     width: 100%;
     max-width: 80rem;
@@ -137,8 +152,8 @@ h1, h2, h3 { font-weight: 400; }
 .pill-dark:hover { background: var(--brown); }
 .pill-sm { min-height: 2.25rem; padding: 0 .9rem; font-size: 1.125rem; }
 
-.user-pill { max-width: 14rem; padding-left: .25rem; cursor: default; }
-.user-pill:hover { background: transparent; }
+/* Your name in the header: opens the Settings pop-up */
+.user-pill { max-width: 16rem; padding-left: .25rem; }
 .user-name { overflow: hidden; text-overflow: ellipsis; }
 .avatar {
     display: grid;
@@ -152,6 +167,7 @@ h1, h2, h3 { font-weight: 400; }
     border: 1px solid var(--sand);
     border-radius: 999px;
 }
+.settings-icon { flex-shrink: 0; color: var(--brown); }
 
 /* ---------- Text ---------- */
 .eyebrow {
@@ -173,7 +189,7 @@ h1, h2, h3 { font-weight: 400; }
     text-underline-offset: 4px;
 }
 
-/* ---------- Cards ---------- */
+/* ---------- Cards and pop-ups ---------- */
 .modal-card {
     position: relative;
     width: 100%;
@@ -233,7 +249,7 @@ label {
     font-size: 1.3125rem;
 }
 
-input[type=text], input[type=email], input[type=password] {
+input[type=text], input[type=password], input[type=number], select, textarea {
     width: 100%;
     padding: .5rem .875rem;
     font: inherit;
@@ -243,8 +259,36 @@ input[type=text], input[type=email], input[type=password] {
     border-radius: 0;
     outline: none;
 }
-input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { border-color: var(--ink); }
+input[type=text]:focus, input[type=password]:focus, input[type=number]:focus,
+select:focus, textarea:focus { border-color: var(--ink); }
+textarea { display: block; min-height: 4.5rem; resize: vertical; }
 
+/* Show / Hide password (log in + register) */
+.password-field { position: relative; }
+.password-field input { padding-right: 6.5rem; }
+.password-field input::-ms-reveal { display: none; }   /* Edge adds its own eye button */
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .375rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 2.25rem;
+    padding: 0 .75rem;
+    font: inherit;
+    font-size: 1.125rem;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+.password-toggle:hover { background: var(--paper); }
+.password-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Buttons ---------- */
 /* Square buttons with a hard shadow (cards and forms) */
 .btn {
     display: inline-flex;
@@ -298,7 +342,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
 .switch-link { margin: 1.75rem 0 0; font-size: 1.3125rem; color: var(--brown); }
 .switch-link a { color: var(--ink); text-underline-offset: 4px; }
 
-/* ---------- Errors (validation summary + field errors) ---------- */
+/* ---------- Messages ---------- */
 .error {
     display: block;
     margin: 1.25rem 0 0;
@@ -312,7 +356,16 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
 /* ASP.NET adds these classes when there is no error: hide the empty box (must come after .error) */
 .error.validation-summary-valid, .error.field-validation-valid { display: none; }
 
-/* ---------- File name chip + Upload File box ---------- */
+.notice {
+    margin: 1.25rem 0 0;
+    padding: .5rem .75rem;
+    font-size: 1.3125rem;
+    color: #14532d;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+}
+
+/* ---------- Upload: file name chip + Upload File box ---------- */
 .chip {
     display: inline-block;
     max-width: 100%;
@@ -357,7 +410,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
 .dropzone:hover { background: var(--paper); border-color: var(--olive); }
 .dropzone-hint { font-size: 1.125rem; color: var(--brown); }
 
-/* ---------- Metadata page ---------- */
+/* ---------- File pages (MP3, image, video) ---------- */
 .sheet {
     max-width: 56rem;
     margin: 1.5rem auto 0;
@@ -373,7 +426,13 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     overflow-wrap: anywhere;
 }
 
-.fields { display: grid; gap: 1rem; margin-top: 2rem; }
+.sheet-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
 
 .field-card {
     padding: 1.25rem 1.5rem;
@@ -388,6 +447,9 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     text-transform: uppercase;
     color: var(--brown);
 }
+
+/* Details: one card per detail, "Add a detail", "Fill in with AI" */
+.fields { display: grid; gap: 1rem; margin-top: 2rem; }
 .field-row {
     display: flex;
     flex-wrap: wrap;              /* long values push the Edit button onto its own line */
@@ -397,17 +459,122 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
 }
 .field-row .pill { margin-left: auto; }
 .field-value { min-width: 0; margin: 0; font-size: 1.875rem; overflow-wrap: anywhere; }
-.field-value.is-empty { color: var(--brown); }
 
 .edit-row { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: .75rem; }
 .edit-row input { flex: 1 1 14rem; min-width: 0; }
 
-.sheet-actions {
-    display: flex;
-    justify-content: flex-end;
+.ai-tag {
+    display: inline-block;
+    margin-left: .5rem;
+    padding: 0 .5rem;
+    font-size: .9375rem;
+    letter-spacing: .08em;
+    color: var(--ink);
+    background: var(--badge);
+    border-radius: 999px;
+    vertical-align: .1em;
+}
+
+.empty-details {
     margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
+    padding: 1.5rem;
+    text-align: center;
+    border: 2px dashed var(--sand);
+    border-radius: 1.5rem;
+}
+.empty-title { margin: 0; font-size: 1.875rem; }
+
+.add-detail { margin-top: 1.25rem; }
+.add-detail label { margin-top: 0; }
+.add-detail-row { display: flex; flex-wrap: wrap; gap: .625rem; }
+.add-detail select { flex: 1 1 12rem; min-width: 0; }
+
+.ai-card { margin-top: 1.5rem; }
+.ai-card .setting-hint { display: block; margin: .5rem 0 0; }
+.ai-card code { font-size: .85em; }
+
+/* "Fill in details with AI" in Settings sets data-ai on <html> */
+[data-ai="off"] .ai-only, [data-ai="on"] .ai-off-only { display: none !important; }
+
+/* Compress box: Strength / Target size switch */
+.image-compression, .image-preview { margin-top: 1.5rem; }
+
+.compress-mode {
+    display: inline-flex;
+    margin: 1rem 0 0;
+    padding: .1875rem;
+    border: 2px solid var(--olive);
+    border-radius: 999px;
+}
+.compress-mode label { position: relative; display: block; margin: 0; cursor: pointer; }
+.compress-mode input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }  /* clicks go to the label */
+.compress-mode span { display: block; padding: .125rem 1rem; font-size: 1.125rem; border-radius: 999px; }
+.compress-mode input:checked + span { color: var(--cream); background: var(--ink); }
+.compress-mode input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Only show the controls for the mode that's picked */
+.image-compression:has(input[name=mode][value=size]:checked) .mode-strength,
+.image-compression:has(input[name=mode][value=strength]:checked) .mode-size { display: none; }
+
+.strength-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: .75rem 0 .25rem;
+}
+.strength-label output { font-size: 1.875rem; }
+.image-compression input[type=range] {
+    display: block;
+    width: 100%;
+    margin: .5rem 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+}
+.image-compression input[type=range]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.size-row { display: flex; gap: .625rem; }
+.size-row input { flex: 1 1 8rem; min-width: 0; }
+.size-row select { flex: 0 0 6rem; width: 6rem; }
+.size-now { margin: .75rem 0 0; }
+
+/* Compressing in the background: progress bar + Stop */
+.compress-progress { margin-top: 1rem; }
+.progress-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 .5rem;
+    font-size: 1.3125rem;
+}
+.progress-label strong { font-size: 1.875rem; font-weight: normal; }
+.compress-progress progress {
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    accent-color: var(--ink);
+    color: var(--ink);   /* Firefox */
+}
+.progress-actions { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
+
+/* While it's compressing, hide the buttons under the box (Compress, Reset, Download) and the strength hint */
+.image-compression:has(.compress-progress) form > .actions,
+.image-compression:has(.compress-progress) form > .lede { display: none; }
+
+/* Image / video preview */
+.image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: .75rem auto 0;
+    background: #fff;
+    border: 2px solid var(--sand);
+}
+.image-preview video {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    margin: .75rem auto 0;
+    background: #000;
 }
 
 /* ---------- Home page ---------- */
@@ -478,103 +645,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
 }
 .site-footer .wordmark { font-size: 1.5rem; }
 
-/* ---------- Bigger screens ---------- */
-@media (min-width: 640px) {
-    .site-header { padding: 1.75rem 2.5rem; }
-    body.page main { padding: 0 2.5rem 5rem; }
-    .wordmark { font-size: 2.25rem; }
-    .hero-title { font-size: 3.75rem; }
-    .hero-art img { max-width: 24rem; }
-    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 3rem; }
-    .step-card { padding: 1.75rem; }
-    .how-head h2 { font-size: 3.375rem; }
-}
-
-@media (min-width: 1024px) {
-    .hero { grid-template-columns: 1.05fr .95fr; gap: 4rem; padding: 4rem 0 5rem; }
-    .hero-title { font-size: 4.5rem; }
-    .hero-art img { max-width: 28rem; }
-}
-
-/* ---------- Small phones ---------- */
-@media (max-width: 639px) {
-    .hide-sm { display: none; }
-    .home-button-img { height: 3.75rem; }
-    .modal-card { padding: 1.75rem; }
-    .sheet { padding: 1.5rem 1.25rem; }
-    .field-card { padding: 1rem 1.25rem; }
-    .field-value { font-size: 1.6875rem; }
-    .modal-card h1 { font-size: 2.5rem; }
-    .file-name { font-size: 2.25rem; }
-}
-@media (max-width: 479px) {
-    /* keep just the hippo; the name stays readable for screen readers */
-    .site-header .wordmark {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-    .user-pill { max-width: 8.5rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .home-button-img, .btn, .pill, .dropzone { transition: none; }
-    .home-button:hover .home-button-img, .btn-dark:active { transform: none; }
-}
-
-/* ---------- Image editor page (PNG / JPG / HEIF) ---------- */
-.image-compression, .image-preview { margin-top: 1.5rem; }
-.strength-label {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin: .75rem 0 .25rem;
-}
-.strength-label output { font-size: 1.875rem; }
-.image-compression input[type=range] {
-    display: block;
-    width: 100%;
-    margin: .5rem 0;
-    accent-color: var(--ink);
-    cursor: pointer;
-}
-.image-compression input[type=range]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.image-preview img {
-    display: block;
-    max-width: 100%;
-    max-height: 70vh;
-    margin: .75rem auto 0;
-    background: #fff;
-    border: 2px solid var(--sand);
-}
-.image-preview video {
-    display: block;
-    width: 100%;
-    max-height: 70vh;
-    margin: .75rem auto 0;
-    background: #000;
-}
-
 /* ---------- Settings pop-up ---------- */
-.user-pill { max-width: 16rem; cursor: pointer; }
-.user-pill:hover { background: var(--paper); }
-@media (max-width: 479px) {
-    /* small phones: just the initial + arrow (full name is inside the pop-up) */
-    .user-pill .user-name {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-    .user-pill { padding-right: .75rem; }
-}
-.settings-icon { flex-shrink: 0; color: var(--brown); }
-
 .settings-list {
     margin: 1.5rem 0 0;
     padding: 0;
@@ -621,27 +692,66 @@ input:checked + .switch-track { background: var(--ink); }
 input:checked + .switch-track::after { background: var(--cream); transform: translateX(1.5rem); }
 input:focus-visible + .switch-track { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-/* ---------- Dark mode (turned on from the Settings pop-up) ---------- */
-:root { color-scheme: light; }
-[data-theme="dark"] {
-    color-scheme: dark;
-    --cream: #1d1a15;
-    --paper: #2a251d;
-    --ink: #f1e8d6;
-    --brown: #c9b68e;
-    --olive: #a8925e;
-    --sand: #6f6145;
-    --shadow: #6b5a35;
-    --line: #3b3428;
-    --badge: #4d422e;
+/* ---------- Bigger screens ---------- */
+@media (min-width: 640px) {
+    .site-header { padding: 1.75rem 2.5rem; }
+    body.page main { padding: 0 2.5rem 5rem; }
+    .wordmark { font-size: 2.25rem; }
+    .hero-title { font-size: 3.75rem; }
+    .hero-art img { max-width: 24rem; }
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 3rem; }
+    .step-card { padding: 1.75rem; }
+    .how-head h2 { font-size: 3.375rem; }
 }
+
+@media (min-width: 1024px) {
+    .hero { grid-template-columns: 1.05fr .95fr; gap: 4rem; padding: 4rem 0 5rem; }
+    .hero-title { font-size: 4.5rem; }
+    .hero-art img { max-width: 28rem; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 639px) {
+    .hide-sm { display: none; }
+    .home-button-img { height: 3.75rem; }
+    .modal-card { padding: 1.75rem; }
+    .modal-card h1 { font-size: 2.5rem; }
+    .sheet { padding: 1.5rem 1.25rem; }
+    .file-name { font-size: 2.25rem; }
+    .field-card { padding: 1rem 1.25rem; }
+    .field-value { font-size: 1.6875rem; }
+}
+
+@media (max-width: 479px) {
+    /* Header: just the hippo, and just the initial + arrow on your name
+       (both still readable by screen readers; the full name is in the Settings pop-up) */
+    .site-header .wordmark, .user-pill .user-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .user-pill { padding-right: .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-button-img, .btn, .pill, .dropzone, .switch-track, .switch-track::after { transition: none; }
+    .home-button:hover .home-button-img, .btn-dark:active { transform: none; }
+}
+
+/* ---------- Dark mode tweaks (colors are swapped at the top) ---------- */
 [data-theme="dark"] input[type=text],
-[data-theme="dark"] input[type=email],
 [data-theme="dark"] input[type=password],
+[data-theme="dark"] input[type=number],
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
 [data-theme="dark"] .dropzone,
 [data-theme="dark"] .image-preview img { background: #25211a; }
 [data-theme="dark"] .dropzone:hover { background: var(--paper); }
 [data-theme="dark"] .error { color: #fecaca; background: #3a1c1c; border-color: #7f2d2d; }
+[data-theme="dark"] .notice { color: #bbf7d0; background: #15301f; border-color: #2f6b45; }
 [data-theme="dark"] dialog::backdrop { background: rgba(0, 0, 0, .6); }
 /* the doodles are black lines, so flip them to light lines */
 [data-theme="dark"] .home-button-img,
@@ -650,91 +760,3 @@ input:focus-visible + .switch-track { outline: 2px solid var(--ink); outline-off
 [data-theme="dark"] .chip::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1e8d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E");
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .switch-track, .switch-track::after { transition: none; }
-}
-
-/* ---------- Song details: AI fill, "Add a detail", messages ---------- */
-/* "Fill in details with AI" in Settings sets data-ai on <html> */
-[data-ai="off"] .ai-only, [data-ai="on"] .ai-off-only { display: none !important; }
-
-.notice {
-    margin: 1.25rem 0 0;
-    padding: .5rem .75rem;
-    font-size: 1.3125rem;
-    color: #14532d;
-    background: #f0fdf4;
-    border: 1px solid #86efac;
-}
-
-.ai-tag {
-    display: inline-block;
-    margin-left: .5rem;
-    padding: 0 .5rem;
-    font-size: .9375rem;
-    letter-spacing: .08em;
-    color: var(--ink);
-    background: var(--badge);
-    border-radius: 999px;
-    vertical-align: .1em;
-}
-
-.empty-details {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    text-align: center;
-    border: 2px dashed var(--sand);
-    border-radius: 1.5rem;
-}
-.empty-title { margin: 0; font-size: 1.875rem; }
-
-.add-detail { margin-top: 1.25rem; }
-.add-detail label { margin-top: 0; }
-.add-detail-row { display: flex; flex-wrap: wrap; gap: .625rem; }
-.add-detail select { flex: 1 1 12rem; min-width: 0; }
-
-select, textarea {
-    width: 100%;
-    padding: .5rem .875rem;
-    font: inherit;
-    color: var(--ink);
-    background: #fff;
-    border: 2px solid var(--sand);
-    border-radius: 0;
-    outline: none;
-}
-select:focus, textarea:focus { border-color: var(--ink); }
-textarea { display: block; min-height: 4.5rem; resize: vertical; }
-
-.ai-card { margin-top: 1.5rem; }
-.ai-card .setting-hint { display: block; margin: .5rem 0 0; }
-.ai-card code { font-size: .85em; }
-
-[data-theme="dark"] select, [data-theme="dark"] textarea { background: #25211a; }
-[data-theme="dark"] .notice { color: #bbf7d0; background: #15301f; border-color: #2f6b45; }
-
-/* ---------- Show / Hide password (log in + register) ---------- */
-.password-field { position: relative; }
-.password-field input { padding-right: 6.5rem; }
-.password-field input::-ms-reveal { display: none; }   /* Edge adds its own eye button */
-.password-toggle {
-    position: absolute;
-    top: 50%;
-    right: .375rem;
-    display: inline-flex;
-    align-items: center;
-    gap: .375rem;
-    min-height: 2.25rem;
-    padding: 0 .75rem;
-    font: inherit;
-    font-size: 1.125rem;
-    color: var(--ink);
-    background: transparent;
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    transform: translateY(-50%);
-}
-.password-toggle:hover { background: var(--paper); }
-.password-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

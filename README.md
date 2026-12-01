@@ -1,4 +1,4 @@
-# Mp3Editor — medium-fidelity prototype (ASP.NET Core MVC, .NET 8)
+# Mp3Editor — medium-fidelity prototype (ASP.NET Core MVC, .NET 10)
 
 Authors: Jay, Josh
 
@@ -32,21 +32,38 @@ MP3 and MP4 pages can fill in song details with Gemini. Add these to `.env`:
 Without a key the app still works; the "Fill in with AI" box just says AI isn't set up.
 Users can turn AI off in Settings ("Fill in details with AI", on by default).
 
+## FFmpeg (MP3 / MP4 compression)
+The app looks for FFmpeg in this order:
+
+1. `FFMPEG_PATH` in `.env` (optional, full path to an ffmpeg program)
+2. Windows: the `ffmpeg.exe` bundled by the Soenneker.Libraries.FFmpeg package
+3. Linux / Azure: `ffmpeg/ffmpeg` next to the app — the GitHub deploy workflow downloads a Linux build there
+4. FFmpeg installed on the computer — on a Mac run `brew install ffmpeg`
+
+If none is found, uploads still work and the compress box says FFmpeg isn't installed.
+
+## Compression
+MP3s, MP4s and images can be compressed by **Strength** (slider) or to a **Target size** (KB / MB / GB).
+It always starts from the original upload, and **Reset to original** undoes it.
+Compressing runs in the background (`Services/CompressionJobs.cs`), so there's no time limit:
+the page shows a progress bar with a **Stop** button and reloads itself when it's done.
+
 ## Flow
 Home (Log in / Register) → Log in or Register form (invalid credentials and validation errors are shown)
 → Insert file (Select File pop-up → Upload File → Submit) → MP3 metadata editor, PNG/JPG/HEIF/HEIC image compressor, or MP4 video compressor → Download the result
 
 ## Prototype shortcuts
 - Uploaded file is kept in memory, so it's gone when the app restarts.
-- MP3 metadata can be edited, recompiled, or compressed with a bitrate-strength slider; PNG, JPG, HEIF/HEIC, and MP4 uploads open format-specific compression editors. Uploads are limited to 100 MB. MP3 and MP4 compression use the bundled Windows FFmpeg executable. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
+- Uploads are limited to 100 MB. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
 - The bundled FFmpeg build is GPL-3.0-or-later (including its GPL-enabled H.264 encoder). Review its [license](https://ffmpeg.org/legal.html) and corresponding-source obligations before redistributing the app. The Windows executable is about 232 MB unpacked and is provided by [Soenneker.Libraries.FFmpeg](https://www.nuget.org/packages/Soenneker.Libraries.FFmpeg); its build source is available from [Gyan's FFmpeg builds](https://github.com/GyanD/codexffmpeg).
 
 ## Structure
 Data flows Model → Controller → ViewModel → View. Views only ever get a ViewModel.
-- Models/SongFile.cs — the stored data (includes the file bytes)
-- Services/SongStore.cs — in-memory storage
+- Models/ — SongFile (the stored file and its details), SongDetails (the details we support)
 - Controllers/ — HomeController, AccountController, SongController (map SongFile into ViewModels)
-- ViewModels/ — LoginViewModel, UploadViewModel, MetadataViewModel (+ FieldViewModel), RecompileViewModel
-- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/ImageEditor, Song/VideoEditor, Song/Recompile, Shared/_Layout
-- wwwroot/css/site.css — styling
-# Mp3Editor
+- Services/ — SongStore (in-memory storage), metadata readers/writers (TagLib), compression (FFmpeg, Magick.NET),
+  CompressionJobs (background compressing), GeminiService (AI details), MySqlAccountStore (accounts)
+- ViewModels/ — one per page, plus CompressSettings (what the compress form sends)
+- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata (MP3), Song/ImageEditor, Song/VideoEditor (MP4), Song/Recompile;
+  shared parts: Shared/_Layout, Shared/_SettingsDialog, Song/_MediaDetails, Song/_CompressControls
+- wwwroot/css/site.css — styling (light and dark)

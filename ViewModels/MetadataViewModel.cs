@@ -8,7 +8,7 @@ public class MetadataViewModel
 {
     public string FileName { get; set; } = "";
     public MediaDetailsViewModel Details { get; set; } = new();
-    public int CompressionStrength { get; set; } = 50;
+    public CompressControlsViewModel Compress { get; set; } = new();
 }
 
 // The details section (cards + "Add a detail" + "Fill in with AI"), shared by the MP3 and MP4 pages

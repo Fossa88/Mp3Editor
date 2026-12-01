@@ -12,23 +12,21 @@
     <h1 id="videoFile" class="file-name">@Model.FileName</h1>
     <p class="lede">Check the video's details (changes save straight into the MP4), then compress and download it.</p>
 
-    <div asp-validation-summary="All" class="error" role="alert"></div>
-
     <partial name="_MediaDetails" model="Model.Details" />
 
     <section class="field-card image-compression" aria-labelledby="compressTitle">
-        <h2 id="compressTitle">Video compression strength</h2>
+        <h2 id="compressTitle">Compress video</h2>
         <form asp-action="CompressVideo" method="post">
-            <label for="compressionStrength" class="strength-label">
-                Strength <output id="compressionStrengthValue" for="compressionStrength">@Model.CompressionStrength%</output>
-            </label>
-            <input id="compressionStrength" name="compressionStrength" type="range"
-                   min="0" max="100" step="1" value="@Model.CompressionStrength" />
+            <partial name="_CompressControls" model="Model.Compress" />
             <p class="lede">
                 Higher strength reduces video quality more to shrink the file. Audio is converted to AAC.
             </p>
             <div class="actions">
                 <button type="submit" class="btn">Compress Video</button>
+                @if (Model.Compress.IsCompressed)
+                {
+                    <button type="submit" class="btn" asp-action="ResetCompression">Reset to original</button>
+                }
                 <a asp-action="Download" class="btn btn-dark">Download Video</a>
             </div>
         </form>
@@ -41,13 +39,3 @@
         </video>
     </section>
 </section>
-
-@section Scripts {
-    <script>
-        const compressionStrength = document.getElementById("compressionStrength");
-        const compressionStrengthValue = document.getElementById("compressionStrengthValue");
-        compressionStrength.addEventListener("input", () => {
-            compressionStrengthValue.value = `${compressionStrength.value}%`;
-        });
-    </script>
-}

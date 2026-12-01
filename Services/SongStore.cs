@@ -11,7 +11,7 @@ public class SongStore
 {
     private readonly ConcurrentDictionary<string, SongFile> _songs = new();
 
-    public SongFile? Get(string email) => _songs.TryGetValue(email, out var song) ? song : null;
+    public SongFile? Get(string username) => _songs.TryGetValue(username, out var song) ? song : null;
 
-    public void Save(string email, SongFile song) => _songs[email] = song;
+    public void Save(string username, SongFile song) => _songs[username] = song;
 }

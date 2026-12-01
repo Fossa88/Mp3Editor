@@ -18,6 +18,14 @@ public sealed class Mp3MetadataService
         return file.Properties.AudioBitrate;
     }
 
+    // Length of the song / video (used to work out the bitrate for a target file size)
+    public TimeSpan ReadDuration(byte[] data, string fileName)
+    {
+        var abstraction = new TagLibMemoryFileAbstraction(fileName, data);
+        using var file = TagLib.File.Create(abstraction);
+        return file.Properties.Duration;
+    }
+
     public MediaMetadata Read(byte[] data, string fileName)
     {
         var abstraction = new TagLibMemoryFileAbstraction(fileName, data);
@@ -45,10 +53,6 @@ public sealed class Mp3MetadataService
             tag.Track > 0 ? tag.Track.ToString(CultureInfo.InvariantCulture) : null,
             Clean(tag.FirstComposer));
     }
-
-    // Writes Title / Artist / Release Date only, keeping the file's other details as they are
-    public byte[] Write(byte[] data, string fileName, string? title, string? artist, string? releaseDate) =>
-        Write(data, fileName, Read(data, fileName) with { Title = title, Artist = artist, ReleaseDate = releaseDate });
 
     // Writes every detail. An empty value removes that detail from the file.
     public byte[] Write(byte[] data, string fileName, MediaMetadata metadata)

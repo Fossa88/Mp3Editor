@@ -19,6 +19,10 @@ public sealed class ImageCompressionService
 
     public static bool IsSupportedExtension(string extension) => ContentTypes.ContainsKey(extension);
 
+    public static bool IsHeifExtension(string extension) =>
+        extension.Equals(".heif", StringComparison.OrdinalIgnoreCase)
+        || extension.Equals(".heic", StringComparison.OrdinalIgnoreCase);
+
     public void Validate(byte[] data, string extension)
     {
         if (IsHeifExtension(extension))
@@ -133,10 +137,6 @@ public sealed class ImageCompressionService
 
             return image;
         }
-        catch (InvalidDataException)
-        {
-            throw;
-        }
         catch (Exception exception) when (
             exception is ArgumentException
             or InvalidOperationException
@@ -192,10 +192,6 @@ public sealed class ImageCompressionService
                 PixelMapping.RGBA));
         return image;
     }
-
-    public static bool IsHeifExtension(string extension) =>
-        extension.Equals(".heif", StringComparison.OrdinalIgnoreCase)
-        || extension.Equals(".heic", StringComparison.OrdinalIgnoreCase);
 
     private static int GetMaximumColorCount(int strength) =>
         Math.Clamp((int)Math.Round(256 * Math.Pow(2, -strength / 12.5)), 2, 256);

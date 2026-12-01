@@ -1,0 +1,135 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@* Compress controls shared by the MP3, image and video pages. Goes inside each page's compress <form>.
+   "Strength" shows the slider, "Target size" shows the KB / MB / GB box (CSS swaps them).
+   While a compress runs in the background, a progress bar and Stop button take their place. *@
+@model CompressControlsViewModel
+@using System.Globalization
+
+@if (Model.Notice is not null)
+{
+    <p class="notice" role="status">@Model.Notice</p>
+}
+@if (Model.Error is not null)
+{
+    <p class="error" role="alert">@Model.Error</p>
+}
+@if (Model.Notice is not null || Model.Error is not null || Model.IsWorking)
+{
+    <script>
+        // The page reloads at the top after compressing, so bring this box (and its message) back into view
+        (() => {
+            const box = document.currentScript.closest("section");
+            box.scrollIntoView({ block: "start" });
+            addEventListener("load", () => box.scrollIntoView({ block: "start" }));
+        })();
+    </script>
+}
+
+@if (Model.IsWorking)
+{
+    var percent = Model.ProgressPercent > 0 ? $"{Model.ProgressPercent}%" : null;
+    <div class="compress-progress">
+        <p class="progress-label">
+            <span id="compressStatus">Compressing…</span>
+            <strong id="compressPercent">@percent</strong>
+        </p>
+        @* No value yet = a moving stripe until the first update *@
+        <progress id="compressProgress" max="100" value="@(percent is null ? null : Model.ProgressPercent.ToString())"
+                  aria-label="Compressing"></progress>
+        <div class="progress-actions">
+            <button type="submit" class="btn" asp-action="CancelCompression">Stop</button>
+        </div>
+    </div>
+    <script>
+        // Asks how far along it is every second, and reloads the page when it's done
+        (() => {
+            const bar = document.getElementById("compressProgress");
+            const percent = document.getElementById("compressPercent");
+            const statusText = document.getElementById("compressStatus");
+            const box = bar.closest("section");
+            let timer;
+
+            // Don't reload while someone is typing in another box (like a detail), or they'd lose it
+            const isTypingElsewhere = () => {
+                const focused = document.activeElement;
+                return focused?.matches("input, textarea, select") && !box.contains(focused);
+            };
+
+            const check = async () => {
+                clearTimeout(timer);
+                try {
+                    const response = await fetch("@Url.Action("CompressStatus", "Song")", { cache: "no-store" });
+                    if (response.ok) {
+                        const status = await response.json();
+                        if (status.progress > 0) {
+                            bar.value = status.progress;
+                            percent.textContent = `${status.progress}%`;
+                        }
+                        if (!status.running) {
+                            if (!isTypingElsewhere()) {
+                                location.reload();
+                                return;
+                            }
+                            statusText.innerHTML = 'Done! <a class="text-link" href="">Show the result</a>';
+                            percent.textContent = "";
+                            box.querySelector(".progress-actions").hidden = true;   // nothing left to stop
+                            return;
+                        }
+                    }
+                } catch {
+                    // Lost the connection for a moment: keep trying
+                }
+                timer = setTimeout(check, 1000);
+            };
+
+            timer = setTimeout(check, 1000);
+            // Browsers slow down timers in background tabs, so check straight away when you come back
+            document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+        })();
+    </script>
+}
+
+@* Hidden while compressing, but still sent with the Stop button so the page remembers your settings *@
+<div class="compress-fields" hidden="@Model.IsWorking">
+    <fieldset class="compress-mode">
+        <legend class="sr-only">Compress by</legend>
+        <label><input type="radio" name="mode" value="strength"
+                          checked="@(!Model.IsSizeMode)" /><span>Strength</span></label>
+            <label><input type="radio" name="mode" value="size" checked="@Model.IsSizeMode" /><span>Target
+                size</span></label>
+            </fieldset>
+
+            <div class="mode-strength">
+                <label for="compressionStrength" class="strength-label">
+                    Strength <output id="compressionStrengthValue" for="compressionStrength">@Model.Strength%</output>
+                </label>
+                <input id="compressionStrength" name="compressionStrength" type="range" min="0" max="100" step="1"
+                       value="@Model.Strength" />
+                <script>
+                            // Show the number as you drag the slider
+                            document.getElementById("compressionStrength").addEventListener("input", (event) => {
+                                document.getElementById("compressionStrengthValue").value = `${event.target.value}%`;
+                            });
+                </script>
+            </div>
+
+            <div class="mode-size">
+                <label for="targetSize">Make it at most</label>
+                <div class="size-row">
+                    <input id="targetSize" name="targetSize" type="number" min="0.01" step="any" inputmode="decimal"
+                           value="@Model.TargetSize.ToString(CultureInfo.InvariantCulture)" aria-describedby="sizeNow" />
+                    <select name="targetUnit" aria-label="Unit">
+                        @foreach (var unit in new[] { "KB", "MB", "GB" })
+                        {
+                            <option selected="@(unit == Model.TargetUnit)">@unit</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <p class="setting-hint size-now" id="sizeNow">
+            Right now it's <strong>@Model.CurrentSize</strong>@(Model.IsCompressed ? $" (original {Model.OriginalSize})" : "").
+        </p>
