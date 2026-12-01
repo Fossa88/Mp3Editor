@@ -20,19 +20,22 @@ public class SongController : Controller
     private readonly PngMetadataService _pngMetadataService;
     private readonly ImageCompressionService _imageCompressionService;
     private readonly VideoCompressionService _videoCompressionService;
+    private readonly Mp3CompressionService _mp3CompressionService;
 
     public SongController(
         SongStore store,
         Mp3MetadataService metadataService,
         PngMetadataService pngMetadataService,
         ImageCompressionService imageCompressionService,
-        VideoCompressionService videoCompressionService)
+        VideoCompressionService videoCompressionService,
+        Mp3CompressionService mp3CompressionService)
     {
         _store = store;
         _metadataService = metadataService;
         _pngMetadataService = pngMetadataService;
         _imageCompressionService = imageCompressionService;
         _videoCompressionService = videoCompressionService;
+        _mp3CompressionService = mp3CompressionService;
     }
 
     private string? Username => HttpContext.Session.GetString("Username");
@@ -134,7 +137,7 @@ public class SongController : Controller
     // THE METADATA
 
     // /Song/Metadata?edit=Title turns that card into a text box
-    public IActionResult Metadata(string? edit)
+    public IActionResult Metadata(string? edit, int compressionStrength = 50)
     {
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
@@ -147,7 +150,8 @@ public class SongController : Controller
         var model = new MetadataViewModel
         {
             FileName = song.FileName,
-            Fields = BuildFields(song, edit)
+            Fields = BuildFields(song, edit),
+            CompressionStrength = Math.Clamp(compressionStrength, 0, 100)
         };
 
         return View(model);
@@ -264,6 +268,53 @@ public class SongController : Controller
         };
 
         return View(new RecompileViewModel { FileName = song.FileName });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CompressMp3(int compressionStrength, CancellationToken cancellationToken)
+    {
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        if (!Path.GetExtension(song.FileName).Equals(".mp3", StringComparison.OrdinalIgnoreCase))
+            return BadRequest();
+        if (compressionStrength is < 0 or > 100)
+            return BadRequest();
+
+        try
+        {
+            var compressedData = await _mp3CompressionService.CompressAsync(
+                song.Data,
+                song.FileName,
+                compressionStrength,
+                cancellationToken);
+            song.Data = _metadataService.Write(
+                compressedData,
+                song.FileName,
+                song.Title,
+                song.Artist,
+                song.ReleaseDate);
+        }
+        catch (InvalidDataException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View(nameof(Metadata), new MetadataViewModel
+            {
+                FileName = song.FileName,
+                Fields = BuildFields(song, null),
+                CompressionStrength = compressionStrength
+            });
+        }
+        catch (TimeoutException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View(nameof(Metadata), new MetadataViewModel
+            {
+                FileName = song.FileName,
+                Fields = BuildFields(song, null),
+                CompressionStrength = compressionStrength
+            });
+        }
+
+        return RedirectToAction(nameof(Metadata), new { compressionStrength });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

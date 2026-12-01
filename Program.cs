@@ -18,6 +18,8 @@ builder.Services.AddSingleton<SongStore>();    // in-memory song storage (resets
 builder.Services.AddSingleton<Mp3MetadataService>();
 builder.Services.AddSingleton<PngMetadataService>();
 builder.Services.AddSingleton<ImageCompressionService>();
+builder.Services.AddSingleton<FfmpegProcessRunner>();
+builder.Services.AddSingleton<Mp3CompressionService>();
 builder.Services.AddSingleton<VideoCompressionService>();
 builder.Services.AddScoped<IAccountStore, MySqlAccountStore>();
 builder.Services.AddScoped<IPasswordHasher<string>, PasswordHasher<string>>();

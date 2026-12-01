@@ -6,6 +6,13 @@ namespace Mp3Editor.Services;
 
 public sealed class Mp3MetadataService
 {
+    public int ReadAudioBitrate(byte[] data, string fileName)
+    {
+        var abstraction = new TagLibMemoryFileAbstraction(fileName, data);
+        using var file = TagLib.File.Create(abstraction);
+        return file.Properties.AudioBitrate;
+    }
+
     public MediaMetadata Read(byte[] data, string fileName)
     {
         var abstraction = new TagLibMemoryFileAbstraction(fileName, data);

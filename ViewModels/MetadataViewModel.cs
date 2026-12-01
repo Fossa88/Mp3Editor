@@ -8,6 +8,7 @@ public class MetadataViewModel
 {
     public string FileName { get; set; } = "";
     public List<FieldViewModel> Fields { get; set; } = [];
+    public int CompressionStrength { get; set; } = 50;
 }
 
 // One card on the metadata page (Song Title / Artist / Release Date)

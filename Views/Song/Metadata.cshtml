@@ -11,6 +11,7 @@
     <p class="eyebrow">Step 2 of 3 · Song details</p>
     <h1 id="songFile" class="file-name">@Model.FileName</h1>
     <p class="lede">Edit a field, then recompile to save the changes into your MP3.</p>
+    <div asp-validation-summary="All" class="error" role="alert"></div>
 
     <div class="fields">
         @foreach (var field in Model.Fields)
@@ -39,7 +40,33 @@
         }
     </div>
 
+    <section class="field-card image-compression" aria-labelledby="compressMp3Title">
+        <h2 id="compressMp3Title">Compress MP3</h2>
+        <p class="lede">Higher strength lowers the audio bitrate for a smaller file, with reduced sound quality.</p>
+        <form asp-action="CompressMp3" method="post">
+            <label for="compressionStrength" class="strength-label">
+                Strength <output id="compressionStrengthValue" for="compressionStrength">@Model.CompressionStrength%</output>
+            </label>
+            <input id="compressionStrength" name="compressionStrength" type="range"
+                   min="0" max="100" step="1" value="@Model.CompressionStrength" />
+            <div class="actions">
+                <button type="submit" class="btn">Compress MP3</button>
+                <a asp-action="Download" class="btn">Download MP3</a>
+            </div>
+        </form>
+    </section>
+
     <form asp-action="Recompile" method="post" class="sheet-actions">
         <button type="submit" class="btn btn-dark">Recompile</button>
     </form>
 </section>
+
+@section Scripts {
+    <script>
+        const compressionStrength = document.getElementById("compressionStrength");
+        const compressionStrengthValue = document.getElementById("compressionStrengthValue");
+        compressionStrength.addEventListener("input", () => {
+            compressionStrengthValue.value = `${compressionStrength.value}%`;
+        });
+    </script>
+}

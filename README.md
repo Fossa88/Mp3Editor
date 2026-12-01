@@ -29,7 +29,7 @@ Home (Log in / Register) → Log in or Register form (invalid credentials and va
 
 ## Prototype shortcuts
 - Uploaded file is kept in memory, so it's gone when the app restarts.
-- MP3 metadata is edited and recompiled; PNG, JPG, HEIF/HEIC, and MP4 uploads open format-specific compression editors. Uploads are limited to 100 MB. MP4 compression uses the bundled Windows FFmpeg executable, encoding video as H.264 and audio as AAC. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
+- MP3 metadata can be edited, recompiled, or compressed with a bitrate-strength slider; PNG, JPG, HEIF/HEIC, and MP4 uploads open format-specific compression editors. Uploads are limited to 100 MB. MP3 and MP4 compression use the bundled Windows FFmpeg executable. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
 - The bundled FFmpeg build is GPL-3.0-or-later (including its GPL-enabled H.264 encoder). Review its [license](https://ffmpeg.org/legal.html) and corresponding-source obligations before redistributing the app. The Windows executable is about 232 MB unpacked and is provided by [Soenneker.Libraries.FFmpeg](https://www.nuget.org/packages/Soenneker.Libraries.FFmpeg); its build source is available from [Gyan's FFmpeg builds](https://github.com/GyanD/codexffmpeg).
 
 ## Structure

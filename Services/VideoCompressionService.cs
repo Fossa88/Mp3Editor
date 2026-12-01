@@ -1,17 +1,13 @@
-using System.Diagnostics;
-
 namespace Mp3Editor.Services;
 
-public sealed class VideoCompressionService(ILogger<VideoCompressionService> logger)
+public sealed class VideoCompressionService(FfmpegProcessRunner ffmpeg)
 {
-    private static readonly TimeSpan ProcessTimeout = TimeSpan.FromMinutes(30);
-
     public async Task ValidateAsync(byte[] data, CancellationToken cancellationToken)
     {
         var (directory, inputPath) = await CreateWorkspaceAsync(data, cancellationToken);
         try
         {
-            await RunFfmpegAsync(
+            await ffmpeg.RunAsync(
             [
                 "-v", "error",
                 "-nostdin",
@@ -21,6 +17,7 @@ public sealed class VideoCompressionService(ILogger<VideoCompressionService> log
                 "-f", "null",
                 "-"
             ],
+            "This file could not be read as an MP4 video.",
             cancellationToken);
         }
         finally
@@ -39,7 +36,7 @@ public sealed class VideoCompressionService(ILogger<VideoCompressionService> log
         {
             var outputPath = Path.Combine(directory, "compressed.mp4");
             var crf = 18 + strength * 22 / 100;
-            await RunFfmpegAsync(
+            await ffmpeg.RunAsync(
             [
                 "-v", "error",
                 "-nostdin",
@@ -58,6 +55,7 @@ public sealed class VideoCompressionService(ILogger<VideoCompressionService> log
                 "-f", "mp4",
                 outputPath
             ],
+            "This MP4 video could not be compressed.",
             cancellationToken);
 
             return await File.ReadAllBytesAsync(outputPath, cancellationToken);
@@ -85,54 +83,6 @@ public sealed class VideoCompressionService(ILogger<VideoCompressionService> log
         {
             if (!inputWritten)
                 Directory.Delete(directory, recursive: true);
-        }
-    }
-
-    private async Task RunFfmpegAsync(IReadOnlyCollection<string> arguments, CancellationToken cancellationToken)
-    {
-        var executablePath = Path.Combine(AppContext.BaseDirectory, "Resources", "ffmpeg.exe");
-        if (!File.Exists(executablePath))
-            throw new FileNotFoundException("The bundled FFmpeg executable was not found.", executablePath);
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = executablePath,
-            WorkingDirectory = Path.GetTempPath(),
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardError = true
-        };
-        foreach (var argument in arguments)
-            startInfo.ArgumentList.Add(argument);
-
-        using var process = new Process { StartInfo = startInfo };
-        if (!process.Start())
-            throw new InvalidOperationException("FFmpeg could not be started.");
-
-        var errorOutputTask = process.StandardError.ReadToEndAsync();
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(ProcessTimeout);
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            if (!process.HasExited)
-                process.Kill(entireProcessTree: true);
-            await process.WaitForExitAsync(CancellationToken.None);
-
-            if (cancellationToken.IsCancellationRequested)
-                throw;
-
-            throw new TimeoutException("Video processing exceeded the 30-minute limit.");
-        }
-
-        var errorOutput = await errorOutputTask;
-        if (process.ExitCode != 0)
-        {
-            logger.LogWarning("FFmpeg exited with code {ExitCode}: {ErrorOutput}", process.ExitCode, errorOutput);
-            throw new InvalidDataException("This file could not be read or compressed as an MP4 video.");
         }
     }
 }
