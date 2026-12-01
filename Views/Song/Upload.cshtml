@@ -9,38 +9,44 @@
 <form asp-action="Upload" method="post" enctype="multipart/form-data">
 
     @* Main card: "Please select a file" -> shows the file name as a chip once picked *@
-    <div class="modal-card">
-        <h3>Insert file</h3>
-        <p class="small" id="hint">Please select a file</p>
+    <section class="modal-card">
+        <p class="eyebrow">Step 1 of 3</p>
+        <h1>Insert file</h1>
+        <p class="lede" id="hint">Please select a file</p>
         <span class="chip" id="chip" hidden></span>
-        <div>
-            <button type="button" class="btn btn-sm" id="openPicker">Select File</button>
-        </div>
-        <span asp-validation-for="File" class="error"></span>
+
+        <span asp-validation-for="File" class="error" role="alert"></span>
+
         <div class="actions">
-            <button type="submit" class="btn btn-sm" id="submitMain" disabled>Submit</button>
+            <button type="button" class="btn" id="openPicker">Select File</button>
+            <button type="submit" class="btn btn-dark" id="submitMain" disabled>Submit</button>
         </div>
-    </div>
+    </section>
 
     @* Pop-up picker: "Upload File" box -> shows the file name once picked *@
-    <dialog id="picker" class="modal-card">
-        <button type="button" class="close" id="closePicker" aria-label="Close">&times;</button>
-        <h3>Insert file</h3>
-        <p class="small">Select file</p>
+    <dialog id="picker" class="modal-card" aria-labelledby="pickerTitle">
+        <button type="button" class="close" id="closePicker" aria-label="Close">
+            <svg aria-hidden="true" width="20" height="20" fill="none" viewBox="0 0 24 24">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" />
+            </svg>
+        </button>
+        <p class="eyebrow">Insert file</p>
+        <h2 id="pickerTitle">Select file</h2>
 
         <label class="dropzone">
-            <input asp-for="File" type="file" accept=".mp3,.png" hidden />
-            <span id="dropText"><strong>Upload MP3 or PNG</strong></span>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            <input asp-for="File" type="file" accept=".mp3" class="sr-only" />
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 15V3" />
                 <path d="m7 8 5-5 5 5" />
                 <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
             </svg>
+            <strong id="dropText">Upload File</strong>
+            <span class="dropzone-hint">.mp3 only</span>
         </label>
 
         <div class="actions">
-            <button type="button" class="btn btn-sm" id="confirmPicker" disabled>Submit</button>
+            <button type="button" class="btn btn-dark" id="confirmPicker" disabled>Submit</button>
         </div>
     </dialog>
 </form>

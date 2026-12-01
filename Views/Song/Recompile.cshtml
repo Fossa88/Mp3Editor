@@ -6,12 +6,30 @@
     ViewData["Title"] = "File Recompiled";
 }
 
-<div class="modal-card">
-    <a asp-action="Metadata" class="close" aria-label="Close">&times;</a>
-    <h3>File Recompiled</h3>
-    <p class="small">@Model.FileName</p>
-    <div class="actions-left">
-        <a asp-action="Download" class="btn btn-sm">Download</a>
-        <a asp-action="Metadata" class="btn btn-sm btn-dark">Back</a>
+<section class="modal-card has-mascot">
+    <img src="~/images/cloud.png" alt="" class="card-mascot" />
+
+    <a asp-action="Metadata" class="close" aria-label="Close">
+        <svg aria-hidden="true" width="20" height="20" fill="none" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" />
+        </svg>
+    </a>
+
+    <p class="eyebrow">Step 3 of 3 · All done</p>
+    <h1>File Recompiled</h1>
+    <p class="lede">Your new details are saved inside the file.</p>
+    <span class="chip">@Model.FileName</span>
+
+    <div class="actions">
+        <a asp-action="Metadata" class="btn">Back</a>
+        <a asp-action="Download" class="btn btn-dark">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+            </svg>
+            Download
+        </a>
     </div>
-</div>
+</section>

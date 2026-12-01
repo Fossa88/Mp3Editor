@@ -7,30 +7,39 @@
     ViewData["Page"] = "page";
 }
 
-<h2>@Model.FileName</h2>
+<section class="sheet" aria-labelledby="songFile">
+    <p class="eyebrow">Step 2 of 3 · Song details</p>
+    <h1 id="songFile" class="file-name">@Model.FileName</h1>
+    <p class="lede">Edit a field, then recompile to save the changes into your MP3.</p>
 
-@foreach (var field in Model.Fields)
-{
-    <div class="field-card">
-        <h3>@field.Label</h3>
+    <div class="fields">
+        @foreach (var field in Model.Fields)
+        {
+            <article class="field-card">
+                <h2>@field.Label</h2>
 
-        @if (field.IsEditing)
-        {
-            <form asp-action="Update" method="post" class="edit-row">
-                <input type="hidden" name="field" value="@field.Key" />
-                <input type="text" name="value" value="@field.Value" aria-label="@field.Label" autofocus />
-                <button type="submit" class="btn btn-sm btn-dark">Save</button>
-                <a asp-action="Metadata" class="btn btn-sm">Cancel</a>
-            </form>
-        }
-        else
-        {
-            <p class="muted">@field.DisplayValue</p>
-            <a asp-action="Metadata" asp-route-edit="@field.Key" class="btn btn-sm">Edit</a>
+                @if (field.IsEditing)
+                {
+                    <form asp-action="Update" method="post" class="edit-row">
+                        <input type="hidden" name="field" value="@field.Key" />
+                        <input type="text" name="value" value="@field.Value" aria-label="@field.Label" autofocus />
+                        <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                        <a asp-action="Metadata" class="btn btn-sm">Cancel</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="field-row">
+                        <p class="field-value @(string.IsNullOrWhiteSpace(field.Value) ? "is-empty" : "")">@field.DisplayValue</p>
+                        <a asp-action="Metadata" asp-route-edit="@field.Key" class="pill pill-sm"
+                           aria-label="Edit @field.Label">Edit</a>
+                    </div>
+                }
+            </article>
         }
     </div>
-}
 
-<form asp-action="Recompile" method="post">
-    <button type="submit" class="btn btn-sm">Recompile</button>
-</form>
+    <form asp-action="Recompile" method="post" class="sheet-actions">
+        <button type="submit" class="btn btn-dark">Recompile</button>
+    </form>
+</section>

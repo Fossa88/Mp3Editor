@@ -6,23 +6,41 @@
     ViewData["Title"] = Model.IsRegister ? "Register" : "Log in";
 }
 
-<div class="modal-card">
-    <a asp-controller="Home" asp-action="Index" class="close" aria-label="Close">&times;</a>
-    <h3>@ViewData["Title"]</h3>
+<section class="modal-card">
+    <a asp-controller="Home" asp-action="Index" class="close" aria-label="Close">
+        <svg aria-hidden="true" width="20" height="20" fill="none" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" />
+        </svg>
+    </a>
+
+    <p class="eyebrow">MP3 Editor</p>
+    <h1>@(Model.IsRegister ? "Create an account" : "Welcome back")</h1>
+    <p class="lede">
+        @(Model.IsRegister ? "Make an account to start editing your songs." : "Log in to continue editing your songs.")
+    </p>
 
     <form asp-action="@(Model.IsRegister ? "Register" : "Login")" method="post" novalidate>
 
+        <div asp-validation-summary="All" class="error" role="alert"></div>
+
         <label asp-for="Username">Username</label>
-        <input asp-for="Username" type="text" autocomplete="username" maxlength="100" />
+        <input asp-for="Username" type="text" autocomplete="username" maxlength="100" autofocus />
 
         <label asp-for="Password">Password</label>
         <input asp-for="Password" type="password"
                autocomplete="@(Model.IsRegister ? "new-password" : "current-password")" />
 
-        <div asp-validation-summary="All" class="error"></div>
-
-        <div class="actions-left">
-            <button type="submit" class="btn">@(Model.IsRegister ? "Register" : "Log in")</button>
-        </div>
+        <button type="submit" class="btn btn-dark btn-block">@(Model.IsRegister ? "Register" : "Log in")</button>
     </form>
-</div>
+
+    <p class="switch-link">
+        @if (Model.IsRegister)
+        {
+            <text>Already have an account? <a asp-action="Login">Log in</a></text>
+        }
+        else
+        {
+            <text>New here? <a asp-action="Register">Create an account</a></text>
+        }
+    </p>
+</section>

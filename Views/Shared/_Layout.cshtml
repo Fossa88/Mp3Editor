@@ -6,36 +6,52 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9f6f1" />
     <title>@ViewData["Title"] - MP3 Editor</title>
+    @* Same hand-written font as the StormHacks project *@
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@300;400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-@* Grey backdrop for the dialog screens, white for the metadata page *@
+@* "backdrop" = centred card (log in, insert file, recompiled), "page" = full page (home, metadata) *@
 <body class="@(ViewData["Page"] ?? "backdrop")">
 
     @{
-        var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
-            && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
-        var isUploadPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Song"
-            && ViewContext.RouteData.Values["action"]?.ToString() == "Upload";
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        var isUploadPage = controller == "Song" && action == "Upload";
         var username = Context.Session.GetString("Username");
+        var initial = string.IsNullOrWhiteSpace(username) ? "?" : username.Trim()[..1].ToUpper();
     }
 
-    @if (!isHomePage || username is not null)
-    {
-        <div class="topbar">
-            @if (!isUploadPage)
-            {
-                <a asp-controller="Song" asp-action="Upload" class="btn btn-sm">Home</a>
-            }
+    <header class="site-header">
+        @* The hippo is the home button: click it from any page to go back to the homepage *@
+        <a asp-controller="Home" asp-action="Index" class="home-button" title="Go to the homepage">
+            <img src="~/images/hippo.png" alt="" class="home-button-img" />
+            <span class="wordmark">MP3 Editor</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
             @if (username is not null)
             {
-                <span class="muted">@username</span>
+                <a asp-controller="Song" asp-action="Upload" class="pill hide-sm"
+                   aria-current="@(isUploadPage ? "page" : null)">Upload</a>
+                <span class="pill user-pill">
+                    <span class="avatar" aria-hidden="true">@initial</span>
+                    <span class="user-name">@username</span>
+                </span>
                 <form asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit" class="btn btn-sm">Log out</button>
+                    <button type="submit" class="pill">Log out</button>
                 </form>
             }
-        </div>
-    }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="pill">Log in</a>
+                <a asp-controller="Account" asp-action="Register" class="pill pill-dark">Register</a>
+            }
+        </nav>
+    </header>
 
     <main>
         @RenderBody()
