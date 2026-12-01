@@ -14,7 +14,7 @@
 
     @if (Context.Session.GetString("Username") is string username)
     {
-        <div class="topbar right">
+        <div class="topbar">
             <span class="muted">@username</span>
             <form asp-controller="Account" asp-action="Logout" method="post">
                 <button type="submit" class="btn btn-sm">Log out</button>
