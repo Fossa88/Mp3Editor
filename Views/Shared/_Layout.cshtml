@@ -12,13 +12,28 @@
 @* Grey backdrop for the dialog screens, white for the metadata page *@
 <body class="@(ViewData["Page"] ?? "backdrop")">
 
-    @if (Context.Session.GetString("Username") is string username)
+    @{
+        var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+            && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+        var isUploadPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Song"
+            && ViewContext.RouteData.Values["action"]?.ToString() == "Upload";
+        var username = Context.Session.GetString("Username");
+    }
+
+    @if (!isHomePage || username is not null)
     {
         <div class="topbar">
-            <span class="muted">@username</span>
-            <form asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="btn btn-sm">Log out</button>
-            </form>
+            @if (!isUploadPage)
+            {
+                <a asp-controller="Song" asp-action="Upload" class="btn btn-sm">Home</a>
+            }
+            @if (username is not null)
+            {
+                <span class="muted">@username</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-sm">Log out</button>
+                </form>
+            }
         </div>
     }
 

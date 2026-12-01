@@ -7,13 +7,9 @@ namespace Mp3Editor.Controllers;
 
 public class HomeController : Controller
 {
-    // Home landing page: Log-in/Register
-    // Also locked "Insert file" card
+    // Home landing page and entry point for account or file-upload flows.
     public IActionResult Index()
     {
-        if (HttpContext.Session.GetString("Username") != null)
-            return RedirectToAction("Upload", "Song");
-
         return View();
     }
 }

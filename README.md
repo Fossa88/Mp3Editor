@@ -30,8 +30,7 @@ Home (Log in / Register) → Log in or Register form (invalid credentials and va
 
 ## Prototype shortcuts
 - Uploaded file is kept in memory, so it's gone when the app restarts.
-- Metadata always starts as N/A; Recompile does not write tags into the mp3 yet,
-  so Download returns the file as uploaded.
+- MP3 metadata is read from the upload and written to the file when Recompile is selected.
 
 ## Structure
 Data flows Model → Controller → ViewModel → View. Views only ever get a ViewModel.

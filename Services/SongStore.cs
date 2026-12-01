@@ -6,7 +6,7 @@ using Mp3Editor.Models;
 
 namespace Mp3Editor.Services;
 
-// Keeps one uploaded song per user (keyed by email) in memory.
+// Keeps one uploaded song per user (keyed by username) in memory.
 public class SongStore
 {
     private readonly ConcurrentDictionary<string, SongFile> _songs = new();

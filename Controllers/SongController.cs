@@ -13,8 +13,13 @@ namespace Mp3Editor.Controllers;
 public class SongController : Controller
 {
     private readonly SongStore _store;
+    private readonly Mp3MetadataService _metadataService;
 
-    public SongController(SongStore store) => _store = store;
+    public SongController(SongStore store, Mp3MetadataService metadataService)
+    {
+        _store = store;
+        _metadataService = metadataService;
+    }
 
     private string? Username => HttpContext.Session.GetString("Username");
     private SongFile? CurrentSong => Username == null ? null : _store.Get(Username);
@@ -24,11 +29,7 @@ public class SongController : Controller
     // Also the content type to send back on Download.
     private static readonly Dictionary<string, string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase)
     {
-        [".mp3"] = "audio/mpeg",
-        [".png"] = "image/png",
-        [".jpg"] = "image/jpeg",
-        [".jpeg"] = "image/jpeg",
-        [".wav"] = "audio/wav",
+        [".mp3"] = "audio/mpeg"
     };
 
 
@@ -50,7 +51,7 @@ public class SongController : Controller
 
         // validation ([Required] on File covers "no file picked")
         if (model.File != null && !AllowedTypes.ContainsKey(Path.GetExtension(model.File.FileName)))
-            ModelState.AddModelError(nameof(model.File), "Please select an .mp3, .png, .jpg or .wav file");
+            ModelState.AddModelError(nameof(model.File), "Please select an .mp3 file");
 
         if (!ModelState.IsValid)
             return View(model);
@@ -58,13 +59,31 @@ public class SongController : Controller
         using var stream = new MemoryStream();
         await model.File!.CopyToAsync(stream);
 
-        // New uploads start with no metadata,
-        // so every field shows "N/A"
-        _store.Save(Username, new SongFile
+        var fileName = Path.GetFileName(model.File!.FileName);
+        var data = stream.ToArray();
+
+        try
         {
-            FileName = Path.GetFileName(model.File.FileName),
-            Data = stream.ToArray()
-        });
+            var metadata = _metadataService.Read(data, fileName);
+            _store.Save(Username, new SongFile
+            {
+                FileName = fileName,
+                Data = data,
+                Title = metadata.Title,
+                Artist = metadata.Artist,
+                ReleaseDate = metadata.ReleaseDate
+            });
+        }
+        catch (TagLib.CorruptFileException)
+        {
+            ModelState.AddModelError(nameof(model.File), "The selected file is not a readable MP3.");
+            return View(model);
+        }
+        catch (TagLib.UnsupportedFormatException)
+        {
+            ModelState.AddModelError(nameof(model.File), "The selected file is not a supported MP3.");
+            return View(model);
+        }
 
         return RedirectToAction(nameof(Metadata));
     }
@@ -106,6 +125,7 @@ public class SongController : Controller
             case "Title": song.Title = value; break;
             case "Artist": song.Artist = value; break;
             case "ReleaseDate": song.ReleaseDate = value; break;
+            default: return BadRequest();
         }
 
         return RedirectToAction(nameof(Metadata));
@@ -119,7 +139,13 @@ public class SongController : Controller
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
 
-        // Prototype: no real tags yet, just shows "File Recompiled"
+        song.Data = _metadataService.Write(
+            song.Data,
+            song.FileName,
+            song.Title,
+            song.Artist,
+            song.ReleaseDate);
+
         return View(new RecompileViewModel { FileName = song.FileName });
     }
 

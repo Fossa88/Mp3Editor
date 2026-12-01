@@ -15,6 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();                 // remembers who is "logged in"
 builder.Services.AddSingleton<SongStore>();    // in-memory song storage (resets on restart)
+builder.Services.AddSingleton<Mp3MetadataService>();
 builder.Services.AddScoped<IAccountStore, MySqlAccountStore>();
 builder.Services.AddScoped<IPasswordHasher<string>, PasswordHasher<string>>();
 
