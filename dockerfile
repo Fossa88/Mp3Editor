@@ -1,4 +1,6 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+
+# Runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 
@@ -7,16 +9,18 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# Build image
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY ["Mp3Editor.csproj", "./"]
-RUN dotnet restore "Mp3Editor.csproj"
-
 COPY . .
-RUN dotnet publish "Mp3Editor.csproj" -c Release -o /app/publish
+RUN dotnet publish -c Release -o /app/publish
 
+# Final image
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
+
+ENV ASPNETCORE_HTTP_PORTS=8080
+
 ENTRYPOINT ["dotnet", "Mp3Editor.dll"]
