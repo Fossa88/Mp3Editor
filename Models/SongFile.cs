@@ -8,8 +8,45 @@ public class SongFile
     public string FileName { get; set; } = "";
     public byte[] Data { get; set; } = [];
 
-    // null/empty shows as "N/A" on the metadata page
+    // Song details (see SongDetails.All). null/empty = the file doesn't have it, so no card is shown.
     public string? Title { get; set; }
     public string? Artist { get; set; }
     public string? ReleaseDate { get; set; }
+    public string? Album { get; set; }
+    public string? Genre { get; set; }
+    public string? TrackNumber { get; set; }
+    public string? Composer { get; set; }
+
+    // Details Gemini filled in. They get an "AI" tag until you edit them yourself.
+    public HashSet<string> AiFilledDetails { get; } = [];
+
+    public string? GetDetail(string key) => key switch
+    {
+        "Title" => Title,
+        "Artist" => Artist,
+        "ReleaseDate" => ReleaseDate,
+        "Album" => Album,
+        "Genre" => Genre,
+        "TrackNumber" => TrackNumber,
+        "Composer" => Composer,
+        _ => null
+    };
+
+    // Returns false if the key isn't a detail we support
+    public bool SetDetail(string key, string? value)
+    {
+        value = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        switch (key)
+        {
+            case "Title": Title = value; break;
+            case "Artist": Artist = value; break;
+            case "ReleaseDate": ReleaseDate = value; break;
+            case "Album": Album = value; break;
+            case "Genre": Genre = value; break;
+            case "TrackNumber": TrackNumber = value; break;
+            case "Composer": Composer = value; break;
+            default: return false;
+        }
+        return true;
+    }
 }

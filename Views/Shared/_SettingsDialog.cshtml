@@ -29,6 +29,18 @@
                 <span class="switch-track" aria-hidden="true"></span>
             </label>
         </li>
+        <li>
+            <label class="setting-row">
+                <span class="setting-text">
+                    <span class="setting-label" id="aiFillLabel">Fill in details with AI</span>
+                    <span class="setting-hint" id="aiFillHint">Gemini guesses missing song details. Turn off to add them yourself.</span>
+                </span>
+                <input type="checkbox" id="aiFill" class="sr-only" role="switch"
+                       aria-labelledby="aiFillLabel" aria-describedby="aiFillHint"
+                       checked="@Model.IsAiFillOn" />
+                <span class="switch-track" aria-hidden="true"></span>
+            </label>
+        </li>
     </ul>
 
     <div class="actions">
@@ -60,6 +72,14 @@
             const theme = darkMode.checked ? "dark" : "light";
             document.documentElement.dataset.theme = theme;
             document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`;
+        });
+
+        // Same idea for AI: _Layout puts data-ai="on|off" on the page, and CSS hides .ai-only when it's off
+        const aiFill = document.getElementById("aiFill");
+        aiFill.addEventListener("change", () => {
+            const ai = aiFill.checked ? "on" : "off";
+            document.documentElement.dataset.ai = ai;
+            document.cookie = `aiFill=${ai}; path=/; max-age=31536000; samesite=lax`;
         });
     })();
 </script>

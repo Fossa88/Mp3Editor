@@ -8,4 +8,5 @@ public class SettingsViewModel
 {
     public string Username { get; set; } = "";
     public bool IsDarkMode { get; set; }
+    public bool IsAiFillOn { get; set; } = true;   // "Fill in details with AI" (on unless turned off)
 }

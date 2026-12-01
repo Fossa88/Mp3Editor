@@ -4,15 +4,21 @@
 @{
     // Theme picked in the Settings pop-up (saved in a cookie): "dark" or "light"
     var theme = Context.Request.Cookies["theme"] == "dark" ? "dark" : "light";
+    // "Fill in details with AI" in Settings: on unless it was turned off
+    var aiFill = Context.Request.Cookies["aiFill"] == "off" ? "off" : "on";
 }
 
 <!DOCTYPE html>
-<html lang="en" data-theme="@theme">
+<html lang="en" data-theme="@theme" data-ai="@aiFill">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="@(theme == "dark" ? "#1d1a15" : "#f9f6f1")" />
     <title>@ViewData["Title"] - MP3 Editor</title>
+    @* Site icon: the hippo on white (browser tab, bookmarks, phone home screens) *@
+    <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true" />
+    <link rel="icon" href="~/images/icon-192.png" type="image/png" sizes="192x192" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/apple-touch-icon.png" asp-append-version="true" />
     @* Same hand-written font as the StormHacks project *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,7 +73,12 @@
 
     @if (username is not null)
     {
-        var settingsModel = new SettingsViewModel { Username = username, IsDarkMode = theme == "dark" };
+        var settingsModel = new SettingsViewModel
+        {
+            Username = username,
+            IsDarkMode = theme == "dark",
+            IsAiFillOn = aiFill == "on"
+        };
         <partial name="_SettingsDialog" model="settingsModel" />
     }
 

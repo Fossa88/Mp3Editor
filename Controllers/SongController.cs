@@ -21,6 +21,11 @@ public class SongController : Controller
     private readonly ImageCompressionService _imageCompressionService;
     private readonly VideoCompressionService _videoCompressionService;
     private readonly Mp3CompressionService _mp3CompressionService;
+    private readonly GeminiService _gemini;
+
+    // Messages shown above the details after a redirect
+    private const string NoticeKey = "DetailsNotice";
+    private const string ErrorKey = "DetailsError";
 
     public SongController(
         SongStore store,
@@ -28,7 +33,8 @@ public class SongController : Controller
         PngMetadataService pngMetadataService,
         ImageCompressionService imageCompressionService,
         VideoCompressionService videoCompressionService,
-        Mp3CompressionService mp3CompressionService)
+        Mp3CompressionService mp3CompressionService,
+        GeminiService gemini)
     {
         _store = store;
         _metadataService = metadataService;
@@ -36,10 +42,14 @@ public class SongController : Controller
         _imageCompressionService = imageCompressionService;
         _videoCompressionService = videoCompressionService;
         _mp3CompressionService = mp3CompressionService;
+        _gemini = gemini;
     }
 
     private string? Username => HttpContext.Session.GetString("Username");
     private SongFile? CurrentSong => Username == null ? null : _store.Get(Username);
+
+    // "Fill in details with AI" in Settings (saved in a cookie, on unless turned off)
+    private bool IsAiFillOn => Request.Cookies["aiFill"] != "off";
 
 
     // File types to accept.
@@ -90,11 +100,13 @@ public class SongController : Controller
 
         try
         {
-            var metadata = extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase)
-                ? _metadataService.Read(data, fileName)
-                : extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
-                    ? _pngMetadataService.Read(data, fileName)
-                    : null;
+            var metadata = extension.ToLowerInvariant() switch
+            {
+                ".mp3" => _metadataService.Read(data, fileName),
+                ".png" => _pngMetadataService.Read(data, fileName),
+                ".mp4" => TryReadVideoDetails(data, fileName),
+                _ => null
+            };
 
             if (IsMp4Extension(extension))
                 await _videoCompressionService.ValidateAsync(data, cancellationToken);
@@ -107,7 +119,11 @@ public class SongController : Controller
                 Data = data,
                 Title = metadata?.Title,
                 Artist = metadata?.Artist,
-                ReleaseDate = metadata?.ReleaseDate
+                ReleaseDate = metadata?.ReleaseDate,
+                Album = metadata?.Album,
+                Genre = metadata?.Genre,
+                TrackNumber = metadata?.TrackNumber,
+                Composer = metadata?.Composer
             });
         }
         catch (TagLib.CorruptFileException)
@@ -125,6 +141,11 @@ public class SongController : Controller
             ModelState.AddModelError(nameof(model.File), "The selected file is not a valid supported image or MP4 video.");
             return View(model);
         }
+
+        // No details in the file? Let Gemini guess them from the file name (if turned on in Settings)
+        if (HasDetailsPage(extension) && CurrentSong is SongFile uploaded
+            && IsAiFillOn && _gemini.IsConfigured && ToMetadata(uploaded).IsEmpty)
+            await FillWithAiAsync(uploaded, description: null, isAutomatic: true, cancellationToken);
 
         if (IsMp4Extension(extension))
             return RedirectToAction(nameof(VideoEditor));
@@ -150,7 +171,7 @@ public class SongController : Controller
         var model = new MetadataViewModel
         {
             FileName = song.FileName,
-            Fields = BuildFields(song, edit),
+            Details = BuildDetails(song, edit, nameof(Metadata)),
             CompressionStrength = Math.Clamp(compressionStrength, 0, 100)
         };
 
@@ -174,7 +195,8 @@ public class SongController : Controller
         });
     }
 
-    public IActionResult VideoEditor(int compressionStrength = 50)
+    // /Song/VideoEditor?edit=Album turns that card into a text box
+    public IActionResult VideoEditor(string? edit, int compressionStrength = 50)
     {
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
         if (!IsMp4Extension(Path.GetExtension(song.FileName)))
@@ -183,6 +205,7 @@ public class SongController : Controller
         return View(new VideoEditorViewModel
         {
             FileName = song.FileName,
+            Details = BuildDetails(song, edit, nameof(VideoEditor)),
             CompressionStrength = Math.Clamp(compressionStrength, 0, 100)
         });
     }
@@ -215,16 +238,34 @@ public class SongController : Controller
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
 
+        var extension = Path.GetExtension(song.FileName);
+        var isPng = extension.Equals(".png", StringComparison.OrdinalIgnoreCase);
+
+        // PNGs only have Title / Artist / Release Date
+        if (SongDetails.Find(field) is null || (isPng && field is not ("Title" or "Artist" or "ReleaseDate")))
+            return BadRequest();
+
         value = value?.Trim();
-        switch (field)
+        if (value?.Length > 200)
+            value = value[..200];
+        if (field == "TrackNumber" && !string.IsNullOrEmpty(value) && !IsWholeNumber(value))
         {
-            case "Title": song.Title = value; break;
-            case "Artist": song.Artist = value; break;
-            case "ReleaseDate": song.ReleaseDate = value; break;
-            default: return BadRequest();
+            TempData[ErrorKey] = "Track number must be a whole number, like 3.";
+            return RedirectToAction(DetailsPage(extension), new { edit = field });
         }
 
-        if (Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase))
+        song.SetDetail(field, value);
+        song.AiFilledDetails.Remove(field);   // you checked it, so it's not an AI guess anymore
+
+        if (IsMp4Extension(extension))
+        {
+            // MP4s have no Recompile step, so save the change into the video straight away
+            if (!TrySaveVideoDetails(song))
+                TempData[ErrorKey] = "That change couldn't be saved into this video.";
+            return RedirectToAction(nameof(VideoEditor));
+        }
+
+        if (isPng)
         {
             song.Data = _pngMetadataService.Write(
                 song.Data,
@@ -236,6 +277,22 @@ public class SongController : Controller
         }
 
         return RedirectToAction(nameof(Metadata));
+    }
+
+    // "Fill in with AI" button: Gemini fills in details from the description (or the file name)
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> AiFill(string? description, CancellationToken cancellationToken)
+    {
+        if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
+        var extension = Path.GetExtension(song.FileName);
+        if (!HasDetailsPage(extension))
+            return BadRequest();
+
+        if (description?.Length > 500)
+            description = description[..500];
+
+        await FillWithAiAsync(song, description, isAutomatic: false, cancellationToken);
+        return RedirectToAction(DetailsPage(extension));
     }
 
     //  Recompile & Download
@@ -252,12 +309,7 @@ public class SongController : Controller
 
         song.Data = Path.GetExtension(song.FileName).ToLowerInvariant() switch
         {
-            ".mp3" => _metadataService.Write(
-                song.Data,
-                song.FileName,
-                song.Title,
-                song.Artist,
-                song.ReleaseDate),
+            ".mp3" => _metadataService.Write(song.Data, song.FileName, ToMetadata(song)),
             ".png" => _pngMetadataService.Write(
                 song.Data,
                 song.FileName,
@@ -286,12 +338,7 @@ public class SongController : Controller
                 song.FileName,
                 compressionStrength,
                 cancellationToken);
-            song.Data = _metadataService.Write(
-                compressedData,
-                song.FileName,
-                song.Title,
-                song.Artist,
-                song.ReleaseDate);
+            song.Data = _metadataService.Write(compressedData, song.FileName, ToMetadata(song));
         }
         catch (InvalidDataException exception)
         {
@@ -299,7 +346,7 @@ public class SongController : Controller
             return View(nameof(Metadata), new MetadataViewModel
             {
                 FileName = song.FileName,
-                Fields = BuildFields(song, null),
+                Details = BuildDetails(song, null, nameof(Metadata)),
                 CompressionStrength = compressionStrength
             });
         }
@@ -309,7 +356,7 @@ public class SongController : Controller
             return View(nameof(Metadata), new MetadataViewModel
             {
                 FileName = song.FileName,
-                Fields = BuildFields(song, null),
+                Details = BuildDetails(song, null, nameof(Metadata)),
                 CompressionStrength = compressionStrength
             });
         }
@@ -371,6 +418,10 @@ public class SongController : Controller
                 song.Data,
                 compressionStrength,
                 cancellationToken);
+
+            // Put the details back in case compressing dropped them
+            if (!ToMetadata(song).IsEmpty)
+                TrySaveVideoDetails(song);
         }
         catch (InvalidDataException exception)
         {
@@ -378,6 +429,7 @@ public class SongController : Controller
             return View(nameof(VideoEditor), new VideoEditorViewModel
             {
                 FileName = song.FileName,
+                Details = BuildDetails(song, null, nameof(VideoEditor)),
                 CompressionStrength = compressionStrength
             });
         }
@@ -387,6 +439,7 @@ public class SongController : Controller
             return View(nameof(VideoEditor), new VideoEditorViewModel
             {
                 FileName = song.FileName,
+                Details = BuildDetails(song, null, nameof(VideoEditor)),
                 CompressionStrength = compressionStrength
             });
         }
@@ -403,18 +456,123 @@ public class SongController : Controller
         return File(song.Data, contentType, song.FileName);
     }
 
-    private static List<FieldViewModel> BuildFields(SongFile song, string? edit)
+    // Cards for the details the file has, plus the "Add a detail" dropdown for the rest
+    private MediaDetailsViewModel BuildDetails(SongFile song, string? edit, string pageAction)
     {
-        FieldViewModel Field(string key, string label, string? value) =>
-            new() { Key = key, Label = label, Value = value, IsEditing = key == edit };
+        var editing = SongDetails.Find(edit)?.Key;
+        var shown = SongDetails.All
+            .Where(detail => !string.IsNullOrWhiteSpace(song.GetDetail(detail.Key)) || detail.Key == editing)
+            .ToList();
 
-        return
-        [
-            Field("Title", "Song Title", song.Title),
-            Field("Artist", "Artist", song.Artist),
-            Field("ReleaseDate", "Release Date", song.ReleaseDate)
-        ];
+        return new MediaDetailsViewModel
+        {
+            PageAction = pageAction,
+            Fields = shown.Select(detail => new FieldViewModel
+            {
+                Key = detail.Key,
+                Label = detail.Label,
+                Value = song.GetDetail(detail.Key),
+                IsEditing = detail.Key == editing,
+                IsAiFilled = song.AiFilledDetails.Contains(detail.Key)
+            }).ToList(),
+            AddableFields = SongDetails.All.Except(shown)
+                .Select(detail => new AddableFieldViewModel(detail.Key, detail.Label))
+                .ToList(),
+            IsAiConfigured = _gemini.IsConfigured,
+            Notice = TempData[NoticeKey] as string,
+            Error = TempData[ErrorKey] as string
+        };
     }
+
+    // Asks Gemini for details and fills in the ones it found. Leaves a message for the page.
+    private async Task FillWithAiAsync(SongFile song, string? description, bool isAutomatic, CancellationToken cancellationToken)
+    {
+        var result = await _gemini.SuggestDetailsAsync(song.FileName, ToMetadata(song), description, cancellationToken);
+        if (result.Details is null)
+        {
+            TempData[ErrorKey] = isAutomatic ? $"This file has no details yet. {result.Error}" : result.Error;
+            return;
+        }
+
+        var filled = 0;
+        foreach (var detail in SongDetails.All)
+        {
+            var value = GetDetail(result.Details, detail.Key);
+            if (string.IsNullOrWhiteSpace(value) || value == song.GetDetail(detail.Key))
+                continue;
+            song.SetDetail(detail.Key, value);
+            song.AiFilledDetails.Add(detail.Key);
+            filled++;
+        }
+
+        var isVideo = IsMp4Extension(Path.GetExtension(song.FileName));
+        if (filled > 0 && isVideo && !TrySaveVideoDetails(song))
+        {
+            TempData[ErrorKey] = "Gemini filled in some details, but they couldn't be saved into this video.";
+            return;
+        }
+
+        var checkThem = isVideo ? "Check them before you download." : "Check them, then recompile to save them.";
+        var details = filled == 1 ? "1 detail" : $"{filled} details";
+        TempData[NoticeKey] = (filled, isAutomatic) switch
+        {
+            ( > 0, true) => $"This file had no details, so Gemini guessed {details} from the file name. {checkThem}",
+            ( > 0, false) => $"Gemini filled in {details}. {checkThem}",
+            (_, true) => "Gemini couldn't guess any details from the file name.",
+            _ => "Gemini didn't find anything new to fill in. Try adding more to the description, like the title, artist or year."
+        };
+    }
+
+    private static MediaMetadata ToMetadata(SongFile song) => new(
+        song.Title, song.Artist, song.ReleaseDate, song.Album, song.Genre, song.TrackNumber, song.Composer);
+
+    private static string? GetDetail(MediaMetadata details, string key) => key switch
+    {
+        "Title" => details.Title,
+        "Artist" => details.Artist,
+        "ReleaseDate" => details.ReleaseDate,
+        "Album" => details.Album,
+        "Genre" => details.Genre,
+        "TrackNumber" => details.TrackNumber,
+        "Composer" => details.Composer,
+        _ => null
+    };
+
+    // Some MP4s have tags TagLib can't read. That shouldn't stop the upload, so treat them as "no details".
+    private MediaMetadata TryReadVideoDetails(byte[] data, string fileName)
+    {
+        try
+        {
+            return _metadataService.Read(data, fileName);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return new MediaMetadata(null, null, null);
+        }
+    }
+
+    private bool TrySaveVideoDetails(SongFile song)
+    {
+        try
+        {
+            song.Data = _metadataService.Write(song.Data, song.FileName, ToMetadata(song));
+            return true;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    // MP3s and MP4s have a details section; images don't
+    private static bool HasDetailsPage(string extension) =>
+        extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase) || IsMp4Extension(extension);
+
+    private static string DetailsPage(string extension) =>
+        IsMp4Extension(extension) ? nameof(VideoEditor) : nameof(Metadata);
+
+    private static bool IsWholeNumber(string value) =>
+        uint.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);
 
     private static bool IsMp4Extension(string extension) =>
         extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase);

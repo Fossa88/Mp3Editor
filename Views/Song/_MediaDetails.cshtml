@@ -1,0 +1,106 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@* Details section shared by the MP3 page (Metadata) and the MP4 page (VideoEditor):
+   only the details the file has, an "Add a detail" dropdown, and "Fill in with AI". *@
+@model MediaDetailsViewModel
+
+@if (Model.Notice is not null)
+{
+    <p class="notice" role="status">@Model.Notice</p>
+}
+@if (Model.Error is not null)
+{
+    <p class="error" role="alert">@Model.Error</p>
+}
+
+@if (Model.Fields.Count == 0)
+{
+    <div class="empty-details">
+        <p class="empty-title">This file doesn't have any details yet.</p>
+        <p class="lede ai-only">Describe it below and Gemini will fill them in, or add a detail yourself.</p>
+        <p class="lede ai-off-only">Add a detail yourself below, or turn on AI in Settings.</p>
+    </div>
+}
+else
+{
+    <div class="fields">
+        @foreach (var field in Model.Fields)
+        {
+            <article class="field-card">
+                <h2>
+                    @field.Label
+                    @if (field.IsAiFilled)
+                    {
+                        <span class="ai-tag" title="Filled in by Gemini. Check it's right.">✦ AI</span>
+                    }
+                </h2>
+
+                @if (field.IsEditing)
+                {
+                    <form asp-action="Update" method="post" class="edit-row">
+                        <input type="hidden" name="field" value="@field.Key" />
+                        <input type="text" name="value" value="@field.Value" aria-label="@field.Label" maxlength="200"
+                               inputmode="@(field.Key == "TrackNumber" ? "numeric" : null)" autofocus />
+                        <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                        <a asp-action="@Model.PageAction" class="btn btn-sm">Cancel</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="field-row">
+                        <p class="field-value">@field.DisplayValue</p>
+                        <a asp-action="@Model.PageAction" asp-route-edit="@field.Key" class="pill pill-sm"
+                           aria-label="Edit @field.Label">Edit</a>
+                    </div>
+                }
+            </article>
+        }
+    </div>
+}
+
+@if (Model.AddableFields.Count > 0)
+{
+    @* Picking a detail opens it as an empty card ready to type in *@
+    <form asp-action="@Model.PageAction" method="get" class="add-detail">
+        <label for="addDetail">Add a detail</label>
+        <div class="add-detail-row">
+            <select id="addDetail" name="edit">
+                @foreach (var field in Model.AddableFields)
+                {
+                    <option value="@field.Key">@field.Label</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-sm">Add</button>
+        </div>
+    </form>
+}
+
+@* Hidden when "Fill in details with AI" is off in Settings *@
+<section class="field-card ai-card ai-only" aria-labelledby="aiTitle">
+    <h2 id="aiTitle">Fill in with AI</h2>
+    @if (!Model.IsAiConfigured)
+    {
+        <p class="lede">AI isn't set up yet. Add <code>GEMINI_API_KEY</code> to the <code>.env</code> file to turn it on.</p>
+    }
+    else
+    {
+        <form asp-action="AiFill" method="post" id="aiForm">
+            <label for="aiDescription">Describe the song</label>
+            <textarea id="aiDescription" name="description" rows="2" maxlength="500"
+                      placeholder="e.g. Blinding Lights by The Weeknd, from After Hours (2020)"></textarea>
+            <p class="setting-hint">Leave it blank to guess from the file name. Gemini can get things wrong, so check what it fills in.</p>
+            <div class="actions">
+                <button type="submit" class="btn btn-dark" id="aiSubmit">✦ Fill in with Gemini</button>
+            </div>
+        </form>
+        <script>
+            // Gemini takes a few seconds: show that it's working and stop double clicks
+            document.getElementById("aiForm").addEventListener("submit", () => {
+                const button = document.getElementById("aiSubmit");
+                button.disabled = true;
+                button.textContent = "Asking Gemini…";
+            });
+        </script>
+    }
+</section>

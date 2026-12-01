@@ -8,11 +8,13 @@
 }
 
 <section class="sheet" aria-labelledby="videoFile">
-    <p class="eyebrow">Step 2 · Compress video</p>
+    <p class="eyebrow">Step 2 · Video details &amp; compression</p>
     <h1 id="videoFile" class="file-name">@Model.FileName</h1>
-    <p class="lede">Choose a compression strength, compress the MP4, then download it.</p>
+    <p class="lede">Check the video's details (changes save straight into the MP4), then compress and download it.</p>
 
     <div asp-validation-summary="All" class="error" role="alert"></div>
+
+    <partial name="_MediaDetails" model="Model.Details" />
 
     <section class="field-card image-compression" aria-labelledby="compressTitle">
         <h2 id="compressTitle">Video compression strength</h2>

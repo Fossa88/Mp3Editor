@@ -21,6 +21,7 @@ builder.Services.AddSingleton<ImageCompressionService>();
 builder.Services.AddSingleton<FfmpegProcessRunner>();
 builder.Services.AddSingleton<Mp3CompressionService>();
 builder.Services.AddSingleton<VideoCompressionService>();
+builder.Services.AddHttpClient<GeminiService>(client => client.Timeout = TimeSpan.FromSeconds(30));  // AI details (GEMINI_API_KEY in .env)
 builder.Services.AddScoped<IAccountStore, MySqlAccountStore>();
 builder.Services.AddScoped<IPasswordHasher<string>, PasswordHasher<string>>();
 

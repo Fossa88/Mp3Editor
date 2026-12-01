@@ -10,35 +10,10 @@
 <section class="sheet" aria-labelledby="songFile">
     <p class="eyebrow">Step 2 of 3 · Song details</p>
     <h1 id="songFile" class="file-name">@Model.FileName</h1>
-    <p class="lede">Edit a field, then recompile to save the changes into your MP3.</p>
+    <p class="lede">Check the details, edit or add any, then recompile to save them into your MP3.</p>
     <div asp-validation-summary="All" class="error" role="alert"></div>
 
-    <div class="fields">
-        @foreach (var field in Model.Fields)
-        {
-            <article class="field-card">
-                <h2>@field.Label</h2>
-
-                @if (field.IsEditing)
-                {
-                    <form asp-action="Update" method="post" class="edit-row">
-                        <input type="hidden" name="field" value="@field.Key" />
-                        <input type="text" name="value" value="@field.Value" aria-label="@field.Label" autofocus />
-                        <button type="submit" class="btn btn-dark btn-sm">Save</button>
-                        <a asp-action="Metadata" class="btn btn-sm">Cancel</a>
-                    </form>
-                }
-                else
-                {
-                    <div class="field-row">
-                        <p class="field-value @(string.IsNullOrWhiteSpace(field.Value) ? "is-empty" : "")">@field.DisplayValue</p>
-                        <a asp-action="Metadata" asp-route-edit="@field.Key" class="pill pill-sm"
-                           aria-label="Edit @field.Label">Edit</a>
-                    </div>
-                }
-            </article>
-        }
-    </div>
+    <partial name="_MediaDetails" model="Model.Details" />
 
     <section class="field-card image-compression" aria-labelledby="compressMp3Title">
         <h2 id="compressMp3Title">Compress MP3</h2>

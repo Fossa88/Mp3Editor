@@ -23,6 +23,15 @@ The table must have `id`, `username`, and `password_hash` columns. Registration
 stores an ASP.NET Core password hash; login verifies the hash. Keep database
 credentials in environment configuration and out of source control.
 
+## AI details (Gemini)
+MP3 and MP4 pages can fill in song details with Gemini. Add these to `.env`:
+
+- `GEMINI_API_KEY` — your Gemini API key (never commit it)
+- `GEMINI_MODEL` — optional, defaults to `gemini-3.5-flash-lite`
+
+Without a key the app still works; the "Fill in with AI" box just says AI isn't set up.
+Users can turn AI off in Settings ("Fill in details with AI", on by default).
+
 ## Flow
 Home (Log in / Register) → Log in or Register form (invalid credentials and validation errors are shown)
 → Insert file (Select File pop-up → Upload File → Submit) → MP3 metadata editor, PNG/JPG/HEIF/HEIC image compressor, or MP4 video compressor → Download the result

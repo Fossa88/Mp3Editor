@@ -654,3 +654,87 @@ input:focus-visible + .switch-track { outline: 2px solid var(--ink); outline-off
 @media (prefers-reduced-motion: reduce) {
     .switch-track, .switch-track::after { transition: none; }
 }
+
+/* ---------- Song details: AI fill, "Add a detail", messages ---------- */
+/* "Fill in details with AI" in Settings sets data-ai on <html> */
+[data-ai="off"] .ai-only, [data-ai="on"] .ai-off-only { display: none !important; }
+
+.notice {
+    margin: 1.25rem 0 0;
+    padding: .5rem .75rem;
+    font-size: 1.3125rem;
+    color: #14532d;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+}
+
+.ai-tag {
+    display: inline-block;
+    margin-left: .5rem;
+    padding: 0 .5rem;
+    font-size: .9375rem;
+    letter-spacing: .08em;
+    color: var(--ink);
+    background: var(--badge);
+    border-radius: 999px;
+    vertical-align: .1em;
+}
+
+.empty-details {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    text-align: center;
+    border: 2px dashed var(--sand);
+    border-radius: 1.5rem;
+}
+.empty-title { margin: 0; font-size: 1.875rem; }
+
+.add-detail { margin-top: 1.25rem; }
+.add-detail label { margin-top: 0; }
+.add-detail-row { display: flex; flex-wrap: wrap; gap: .625rem; }
+.add-detail select { flex: 1 1 12rem; min-width: 0; }
+
+select, textarea {
+    width: 100%;
+    padding: .5rem .875rem;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--sand);
+    border-radius: 0;
+    outline: none;
+}
+select:focus, textarea:focus { border-color: var(--ink); }
+textarea { display: block; min-height: 4.5rem; resize: vertical; }
+
+.ai-card { margin-top: 1.5rem; }
+.ai-card .setting-hint { display: block; margin: .5rem 0 0; }
+.ai-card code { font-size: .85em; }
+
+[data-theme="dark"] select, [data-theme="dark"] textarea { background: #25211a; }
+[data-theme="dark"] .notice { color: #bbf7d0; background: #15301f; border-color: #2f6b45; }
+
+/* ---------- Show / Hide password (log in + register) ---------- */
+.password-field { position: relative; }
+.password-field input { padding-right: 6.5rem; }
+.password-field input::-ms-reveal { display: none; }   /* Edge adds its own eye button */
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .375rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 2.25rem;
+    padding: 0 .75rem;
+    font: inherit;
+    font-size: 1.125rem;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+.password-toggle:hover { background: var(--paper); }
+.password-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
