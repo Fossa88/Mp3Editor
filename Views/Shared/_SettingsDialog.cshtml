@@ -1,0 +1,65 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@* Settings pop-up, opened by clicking your name in the header. Rendered from _Layout. *@
+@model SettingsViewModel
+
+<dialog id="settings" class="modal-card" aria-labelledby="settingsTitle">
+    <button type="button" class="close" data-close-settings aria-label="Close">
+        <svg aria-hidden="true" width="20" height="20" fill="none" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" />
+        </svg>
+    </button>
+
+    <p class="eyebrow">Preferences</p>
+    <h2 id="settingsTitle">Settings</h2>
+    <p class="lede">Signed in as <strong>@Model.Username</strong></p>
+
+    @* One <li> per setting: copy this block to add more options later *@
+    <ul class="settings-list">
+        <li>
+            <label class="setting-row">
+                <span class="setting-text">
+                    <span class="setting-label" id="darkModeLabel">Dark mode</span>
+                    <span class="setting-hint" id="darkModeHint">Easier on the eyes at night.</span>
+                </span>
+                <input type="checkbox" id="darkMode" class="sr-only" role="switch"
+                       aria-labelledby="darkModeLabel" aria-describedby="darkModeHint"
+                       checked="@Model.IsDarkMode" />
+                <span class="switch-track" aria-hidden="true"></span>
+            </label>
+        </li>
+    </ul>
+
+    <div class="actions">
+        <button type="button" class="btn btn-dark" data-close-settings>Done</button>
+    </div>
+</dialog>
+
+<script>
+    (() => {
+        const settings = document.getElementById("settings");
+        const darkMode = document.getElementById("darkMode");
+
+        document.getElementById("openSettings").addEventListener("click", () => settings.showModal());
+        settings.querySelectorAll("[data-close-settings]").forEach(button =>
+            button.addEventListener("click", () => settings.close()));
+
+        // Clicking the dimmed area outside the card closes it too
+        settings.addEventListener("click", (event) => {
+            if (event.target !== settings) return;
+            const box = settings.getBoundingClientRect();
+            const inside = event.clientX >= box.left && event.clientX <= box.right
+                && event.clientY >= box.top && event.clientY <= box.bottom;
+            if (!inside) settings.close();
+        });
+
+        // Switch theme right away, and remember it for a year in a cookie
+        // (_Layout reads the cookie so every page loads in the right theme)
+        darkMode.addEventListener("change", () => {
+            const theme = darkMode.checked ? "dark" : "light";
+            document.documentElement.dataset.theme = theme;
+            document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`;
+        });
+    })();
+</script>
