@@ -4,13 +4,11 @@ using TagLib.Id3v2;
 
 namespace Mp3Editor.Services;
 
-public sealed record Mp3Metadata(string? Title, string? Artist, string? ReleaseDate);
-
 public sealed class Mp3MetadataService
 {
-    public Mp3Metadata Read(byte[] data, string fileName)
+    public MediaMetadata Read(byte[] data, string fileName)
     {
-        var abstraction = new MemoryFileAbstraction(fileName, data);
+        var abstraction = new TagLibMemoryFileAbstraction(fileName, data);
         using var file = TagLib.File.Create(abstraction);
 
         var id3v2Tag = file.GetTag(TagTypes.Id3v2, false) as TagLib.Id3v2.Tag;
@@ -21,7 +19,7 @@ public sealed class Mp3MetadataService
         if (string.IsNullOrWhiteSpace(releaseDate) && file.Tag.Year > 0)
             releaseDate = file.Tag.Year.ToString(CultureInfo.InvariantCulture);
 
-        return new Mp3Metadata(
+        return new MediaMetadata(
             file.Tag.Title,
             file.Tag.Performers.FirstOrDefault(),
             releaseDate);
@@ -29,7 +27,7 @@ public sealed class Mp3MetadataService
 
     public byte[] Write(byte[] data, string fileName, string? title, string? artist, string? releaseDate)
     {
-        var abstraction = new MemoryFileAbstraction(fileName, data);
+        var abstraction = new TagLibMemoryFileAbstraction(fileName, data);
         using var file = TagLib.File.Create(abstraction);
 
         file.Tag.Title = title?.Trim() ?? string.Empty;
@@ -69,34 +67,4 @@ public sealed class Mp3MetadataService
                 : 0;
     }
 
-    private sealed class MemoryFileAbstraction(string name, byte[] originalData) : TagLib.File.IFileAbstraction
-    {
-        private MemoryStream? _writeStream;
-
-        public string Name { get; } = name;
-
-        public Stream ReadStream => new MemoryStream(originalData, writable: false);
-
-        public Stream WriteStream
-        {
-            get
-            {
-                _writeStream ??= new MemoryStream();
-                _writeStream.SetLength(0);
-                _writeStream.Write(originalData);
-                _writeStream.Position = 0;
-                return _writeStream;
-            }
-        }
-
-        public void CloseStream(Stream stream)
-        {
-            if (!ReferenceEquals(stream, _writeStream))
-                stream.Dispose();
-        }
-
-        public byte[] GetWrittenData() =>
-            _writeStream?.ToArray()
-            ?? throw new InvalidOperationException("TagLibSharp did not write the updated MP3 data.");
-    }
 }

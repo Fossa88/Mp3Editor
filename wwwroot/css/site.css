@@ -129,3 +129,15 @@ input[type=text], input[type=email], input[type=password] {
     cursor: pointer;
 }
 .dropzone:hover { background: #fafafa; }
+
+.png-compression { margin-top: 24px; }
+.png-compression h3, .png-preview h3 { margin: 0 0 10px; font-size: 15px; }
+.png-compression input[type=range] { display: block; width: 100%; margin: 10px 0; }
+.png-preview {
+    margin-top: 24px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.png-preview img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; }

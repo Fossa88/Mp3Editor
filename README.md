@@ -30,7 +30,7 @@ Home (Log in / Register) → Log in or Register form (invalid credentials and va
 
 ## Prototype shortcuts
 - Uploaded file is kept in memory, so it's gone when the app restarts.
-- MP3 metadata is read from the upload and written to the file when Recompile is selected.
+- MP3 metadata is edited and recompiled; PNG uploads open a separate editor with a lossy color-quantization slider and download. At maximum strength, PNGs are reduced to a palette of up to two colors, so visible quality changes are expected.
 
 ## Structure
 Data flows Model → Controller → ViewModel → View. Views only ever get a ViewModel.
@@ -38,6 +38,6 @@ Data flows Model → Controller → ViewModel → View. Views only ever get a Vi
 - Services/SongStore.cs — in-memory storage
 - Controllers/ — HomeController, AccountController, SongController (map SongFile into ViewModels)
 - ViewModels/ — LoginViewModel, UploadViewModel, MetadataViewModel (+ FieldViewModel), RecompileViewModel
-- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/Recompile, Shared/_Layout
+- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/PngEditor, Song/Recompile, Shared/_Layout
 - wwwroot/css/site.css — styling
 # Mp3Editor
