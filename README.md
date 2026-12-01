@@ -30,7 +30,7 @@ Home (Log in / Register) → Log in or Register form (invalid credentials and va
 
 ## Prototype shortcuts
 - Uploaded file is kept in memory, so it's gone when the app restarts.
-- MP3 metadata is edited and recompiled; PNG uploads open a separate editor with a lossy color-quantization slider and download. At maximum strength, PNGs are reduced to a palette of up to two colors, so visible quality changes are expected.
+- MP3 metadata is edited and recompiled; PNG, JPG, and HEIF/HEIC uploads open a separate image editor with a lossy compression slider and download. PNG compression reduces its color palette; JPG and HEIF/HEIC use lower encoding quality at stronger settings. HEIF/HEIC files are decoded with Heic.NET and compressed downloads are converted to JPG.
 
 ## Structure
 Data flows Model → Controller → ViewModel → View. Views only ever get a ViewModel.
@@ -38,6 +38,6 @@ Data flows Model → Controller → ViewModel → View. Views only ever get a Vi
 - Services/SongStore.cs — in-memory storage
 - Controllers/ — HomeController, AccountController, SongController (map SongFile into ViewModels)
 - ViewModels/ — LoginViewModel, UploadViewModel, MetadataViewModel (+ FieldViewModel), RecompileViewModel
-- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/PngEditor, Song/Recompile, Shared/_Layout
+- Views/ — Home, Account/Auth, Song/Upload, Song/Metadata, Song/ImageEditor, Song/Recompile, Shared/_Layout
 - wwwroot/css/site.css — styling
 # Mp3Editor

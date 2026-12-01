@@ -1,0 +1,60 @@
+@* Author: Jay, Josh *@
+@* I acknowledge that this file was made with the help of claude. *@
+
+@model ImageEditorViewModel
+@{
+    ViewData["Title"] = Model.FileName;
+    ViewData["Page"] = "page";
+}
+
+<h2>@Model.FileName</h2>
+
+<div asp-validation-summary="All" class="error"></div>
+
+<section class="image-compression">
+    <h3>Image compression strength</h3>
+    <form asp-action="CompressImage" method="post">
+        <label for="compressionStrength">
+            Strength: <output id="compressionStrengthValue">@Model.CompressionStrength%</output>
+        </label>
+        <input id="compressionStrength" name="compressionStrength" type="range"
+               min="0" max="100" step="1" value="@Model.CompressionStrength" />
+        @if (Model.IsPng)
+        {
+            <p class="small">
+                Higher strength reduces the color palette and can visibly change the image.
+                At 100%, the output uses at most 2 colors. Images already using few colors may not shrink much.
+            </p>
+        }
+        else if (Model.IsHeif)
+        {
+            <p class="small">
+                Higher strength lowers image quality to reduce file size. At 100%, quality is reduced to 10%.
+                Compressed HEIF/HEIC files download as JPG.
+            </p>
+        }
+        else
+        {
+            <p class="small">
+                Higher strength lowers image quality to reduce file size. At 100%, quality is reduced to 10%.
+            </p>
+        }
+        <button type="submit" class="btn btn-sm">Compress Image</button>
+        <a asp-action="Download" class="btn btn-sm btn-dark">Download Image</a>
+    </form>
+</section>
+
+<section class="image-preview">
+    <h3>Image preview</h3>
+    <img src="@Url.Action("PreviewImage", "Song")" alt="Preview of @Model.FileName" />
+</section>
+
+@section Scripts {
+    <script>
+        const compressionStrength = document.getElementById("compressionStrength");
+        const compressionStrengthValue = document.getElementById("compressionStrengthValue");
+        compressionStrength.addEventListener("input", () => {
+            compressionStrengthValue.value = `${compressionStrength.value}%`;
+        });
+    </script>
+}
