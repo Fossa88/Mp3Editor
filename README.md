@@ -8,13 +8,27 @@ dotnet watch
 ```
 Opens http://localhost:5170 (use `dotnet run` if you don't need live reload).
 
+## Accounts
+The app loads an optional `.env` file from its working directory before reading
+configuration. You can also provide these variables through the process
+environment. They must point to the MySQL database containing the `users` table:
+
+- `MYSQL_HOST`
+- `MYSQL_PORT`
+- `MYSQL_USER`
+- `MYSQL_PASSWORD`
+- `MYSQL_DATABASE`
+
+The table must have `id`, `username`, and `password_hash` columns. Registration
+stores an ASP.NET Core password hash; login verifies the hash. Keep database
+credentials in environment configuration and out of source control.
+
 ## Flow
-Home (Log in / Register) → Log in or Register form (empty fields show "Please enter your information")
+Home (Log in / Register) → Log in or Register form (invalid credentials and validation errors are shown)
 → Insert file (Select File pop-up → Upload File → Submit) → Metadata page (Song Title / Artist / Release Date, N/A until edited)
 → Edit a field → Recompile → File Recompiled (Download / Back)
 
 ## Prototype shortcuts
-- Any email + password logs in (no real accounts yet).
 - Uploaded file is kept in memory, so it's gone when the app restarts.
 - Metadata always starts as N/A; Recompile does not write tags into the mp3 yet,
   so Download returns the file as uploaded.

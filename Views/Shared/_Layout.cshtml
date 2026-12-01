@@ -12,11 +12,13 @@
 @* Grey backdrop for the dialog screens, white for the metadata page *@
 <body class="@(ViewData["Page"] ?? "backdrop")">
 
-    @if (Context.Session.GetString("Email") is string email)
+    @if (Context.Session.GetString("Username") is string username)
     {
         <div class="topbar right">
-            <span class="muted">@email</span>
-            <a asp-controller="Account" asp-action="Logout" class="btn btn-sm">Log out</a>
+            <span class="muted">@username</span>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-sm">Log out</button>
+            </form>
         </div>
     }
 

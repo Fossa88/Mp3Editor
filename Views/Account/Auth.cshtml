@@ -10,19 +10,16 @@
     <a asp-controller="Home" asp-action="Index" class="close" aria-label="Close">&times;</a>
     <h3>@ViewData["Title"]</h3>
 
-    <form asp-action="Submit" method="post" novalidate>
-        <input type="hidden" asp-for="IsRegister" />
+    <form asp-action="@(Model.IsRegister ? "Register" : "Login")" method="post" novalidate>
 
-        <label asp-for="Email">Email</label>
-        <input asp-for="Email" type="email" />
+        <label asp-for="Username">Username</label>
+        <input asp-for="Username" type="text" autocomplete="username" maxlength="100" />
 
         <label asp-for="Password">Password</label>
-        <input asp-for="Password" type="password" />
+        <input asp-for="Password" type="password"
+               autocomplete="@(Model.IsRegister ? "new-password" : "current-password")" />
 
-        @if (!ViewData.ModelState.IsValid)
-        {
-            <p class="error">Please enter your information</p>
-        }
+        <div asp-validation-summary="All" class="error"></div>
 
         <div class="actions-left">
             <button type="submit" class="btn">@(Model.IsRegister ? "Register" : "Log in")</button>

@@ -2,12 +2,21 @@
 // I acknowledge that this file was made with the help of claude.
 
 using Mp3Editor.Services;
+using Microsoft.AspNetCore.Identity;
+using DotNetEnv;
+using System.IO;
+
+var envFile = Path.Combine(Directory.GetCurrentDirectory(), ".env");
+if (File.Exists(envFile))
+    Env.Load(envFile);
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();                 // remembers who is "logged in"
 builder.Services.AddSingleton<SongStore>();    // in-memory song storage (resets on restart)
+builder.Services.AddScoped<IAccountStore, MySqlAccountStore>();
+builder.Services.AddScoped<IPasswordHasher<string>, PasswordHasher<string>>();
 
 var app = builder.Build();
 

@@ -16,8 +16,8 @@ public class SongController : Controller
 
     public SongController(SongStore store) => _store = store;
 
-    private string? Email => HttpContext.Session.GetString("Email");
-    private SongFile? CurrentSong => Email == null ? null : _store.Get(Email);
+    private string? Username => HttpContext.Session.GetString("Username");
+    private SongFile? CurrentSong => Username == null ? null : _store.Get(Username);
 
 
     // File types to accept.
@@ -38,7 +38,7 @@ public class SongController : Controller
     public IActionResult Upload()
     {
         // validation
-        if (Email == null) return RedirectToAction("Login", "Account");
+        if (Username == null) return RedirectToAction("Login", "Account");
         return View(new UploadViewModel());
     }
 
@@ -46,7 +46,7 @@ public class SongController : Controller
     public async Task<IActionResult> Upload(UploadViewModel model)
     {
         // validation
-        if (Email == null) return RedirectToAction("Login", "Account");
+        if (Username == null) return RedirectToAction("Login", "Account");
 
         // validation ([Required] on File covers "no file picked")
         if (model.File != null && !AllowedTypes.ContainsKey(Path.GetExtension(model.File.FileName)))
@@ -60,7 +60,7 @@ public class SongController : Controller
 
         // New uploads start with no metadata,
         // so every field shows "N/A"
-        _store.Save(Email, new SongFile
+        _store.Save(Username, new SongFile
         {
             FileName = Path.GetFileName(model.File.FileName),
             Data = stream.ToArray()

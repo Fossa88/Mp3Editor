@@ -11,7 +11,7 @@ public class HomeController : Controller
     // Also locked "Insert file" card
     public IActionResult Index()
     {
-        if (HttpContext.Session.GetString("Email") != null)
+        if (HttpContext.Session.GetString("Username") != null)
             return RedirectToAction("Upload", "Song");
 
         return View();

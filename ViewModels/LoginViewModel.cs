@@ -7,8 +7,8 @@ namespace Mp3Editor.ViewModels;
 
 public class LoginViewModel
 {
-    [Required]
-    public string? Email { get; set; }
+    [Required, StringLength(100)]
+    public string? Username { get; set; }
 
     [Required]
     public string? Password { get; set; }
