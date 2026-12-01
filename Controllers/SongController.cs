@@ -15,18 +15,18 @@ public class SongController : Controller
     private readonly SongStore _store;
     private readonly Mp3MetadataService _metadataService;
     private readonly PngMetadataService _pngMetadataService;
-    private readonly PngCompressionService _pngCompressionService;
+    private readonly ImageCompressionService _imageCompressionService;
 
     public SongController(
         SongStore store,
         Mp3MetadataService metadataService,
         PngMetadataService pngMetadataService,
-        PngCompressionService pngCompressionService)
+        ImageCompressionService imageCompressionService)
     {
         _store = store;
         _metadataService = metadataService;
         _pngMetadataService = pngMetadataService;
-        _pngCompressionService = pngCompressionService;
+        _imageCompressionService = imageCompressionService;
     }
 
     private string? Username => HttpContext.Session.GetString("Username");
@@ -38,7 +38,11 @@ public class SongController : Controller
     private static readonly Dictionary<string, string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         [".mp3"] = "audio/mpeg",
-        [".png"] = "image/png"
+        [".png"] = "image/png",
+        [".jpg"] = "image/jpeg",
+        [".jpeg"] = "image/jpeg",
+        [".heif"] = "image/heif",
+        [".heic"] = "image/heic"
     };
 
 
@@ -60,7 +64,7 @@ public class SongController : Controller
 
         // validation ([Required] on File covers "no file picked")
         if (model.File != null && !AllowedTypes.ContainsKey(Path.GetExtension(model.File.FileName)))
-            ModelState.AddModelError(nameof(model.File), "Please select an .mp3 or .png file");
+            ModelState.AddModelError(nameof(model.File), "Please select an MP3, PNG, JPG, or HEIF image.");
 
         if (!ModelState.IsValid)
             return View(model);
@@ -70,24 +74,31 @@ public class SongController : Controller
 
         var fileName = Path.GetFileName(model.File!.FileName);
         var data = stream.ToArray();
+        var extension = Path.GetExtension(fileName);
 
         try
         {
-            var metadata = Path.GetExtension(fileName).Equals(".png", StringComparison.OrdinalIgnoreCase)
-                ? _pngMetadataService.Read(data, fileName)
-                : _metadataService.Read(data, fileName);
+            var metadata = extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase)
+                ? _metadataService.Read(data, fileName)
+                : extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
+                    ? _pngMetadataService.Read(data, fileName)
+                    : null;
+
+            if (metadata is null)
+                _imageCompressionService.Validate(data, extension);
+
             _store.Save(Username, new SongFile
             {
                 FileName = fileName,
                 Data = data,
-                Title = metadata.Title,
-                Artist = metadata.Artist,
-                ReleaseDate = metadata.ReleaseDate
+                Title = metadata?.Title,
+                Artist = metadata?.Artist,
+                ReleaseDate = metadata?.ReleaseDate
             });
         }
         catch (TagLib.CorruptFileException)
         {
-            ModelState.AddModelError(nameof(model.File), "The selected file is not a readable MP3 or PNG.");
+            ModelState.AddModelError(nameof(model.File), "The selected file is not a readable MP3 or image.");
             return View(model);
         }
         catch (TagLib.UnsupportedFormatException)
@@ -95,9 +106,14 @@ public class SongController : Controller
             ModelState.AddModelError(nameof(model.File), "The selected file format is not supported.");
             return View(model);
         }
+        catch (InvalidDataException)
+        {
+            ModelState.AddModelError(nameof(model.File), "The selected file is not a valid supported image.");
+            return View(model);
+        }
 
-        return Path.GetExtension(fileName).Equals(".png", StringComparison.OrdinalIgnoreCase)
-            ? RedirectToAction(nameof(PngEditor))
+        return ImageCompressionService.IsSupportedExtension(extension)
+            ? RedirectToAction(nameof(ImageEditor))
             : RedirectToAction(nameof(Metadata));
     }
 
@@ -109,8 +125,8 @@ public class SongController : Controller
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
 
-        if (Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase))
-            return RedirectToAction(nameof(PngEditor));
+        if (ImageCompressionService.IsSupportedExtension(Path.GetExtension(song.FileName)))
+            return RedirectToAction(nameof(ImageEditor));
 
         var model = new MetadataViewModel
         {
@@ -121,27 +137,31 @@ public class SongController : Controller
         return View(model);
     }
 
-    public IActionResult PngEditor(int compressionEffort = 50)
+    public IActionResult ImageEditor(int compressionStrength = 50)
     {
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
-        if (!Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase))
+        if (!ImageCompressionService.IsSupportedExtension(Path.GetExtension(song.FileName)))
             return RedirectToAction(nameof(Metadata));
 
-        return View(new PngEditorViewModel
+        return View(new ImageEditorViewModel
         {
             FileName = song.FileName,
-            CompressionEffort = Math.Clamp(compressionEffort, 0, 100)
+            CompressionStrength = Math.Clamp(compressionStrength, 0, 100),
+            IsPng = Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase),
+            IsHeif = ImageCompressionService.IsHeifExtension(Path.GetExtension(song.FileName))
         });
     }
 
-    public IActionResult PreviewPng()
+    public IActionResult PreviewImage()
     {
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
-        if (!Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase))
+        var extension = Path.GetExtension(song.FileName);
+        if (!ImageCompressionService.IsSupportedExtension(extension))
             return BadRequest();
 
         Response.Headers.CacheControl = "no-store";
-        return File(song.Data, "image/png");
+        var preview = _imageCompressionService.CreatePreview(song.Data, extension);
+        return File(preview.Data, preview.ContentType);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -167,7 +187,7 @@ public class SongController : Controller
                 song.Title,
                 song.Artist,
                 song.ReleaseDate);
-            return RedirectToAction(nameof(PngEditor));
+            return RedirectToAction(nameof(ImageEditor));
         }
 
         return RedirectToAction(nameof(Metadata));
@@ -181,7 +201,7 @@ public class SongController : Controller
         // validation
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
         if (!Path.GetExtension(song.FileName).Equals(".mp3", StringComparison.OrdinalIgnoreCase))
-            return RedirectToAction(nameof(PngEditor));
+            return RedirectToAction(nameof(ImageEditor));
 
         song.Data = Path.GetExtension(song.FileName).ToLowerInvariant() switch
         {
@@ -204,35 +224,42 @@ public class SongController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult CompressPng(int compressionEffort)
+    public IActionResult CompressImage(int compressionStrength)
     {
         if (CurrentSong is not SongFile song) return RedirectToAction(nameof(Upload));
-        if (!Path.GetExtension(song.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase))
+        var extension = Path.GetExtension(song.FileName);
+        if (!ImageCompressionService.IsSupportedExtension(extension))
             return BadRequest();
-        if (compressionEffort is < 0 or > 100)
+        if (compressionStrength is < 0 or > 100)
             return BadRequest();
 
         try
         {
-            var compressedData = _pngCompressionService.Compress(song.Data, compressionEffort);
-            song.Data = _pngMetadataService.Write(
-                compressedData,
-                song.FileName,
-                song.Title,
-                song.Artist,
-                song.ReleaseDate);
+            var compressedData = _imageCompressionService.Compress(song.Data, extension, compressionStrength);
+            var updatedData = extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
+                ? _pngMetadataService.Write(
+                    compressedData,
+                    song.FileName,
+                    song.Title,
+                    song.Artist,
+                    song.ReleaseDate)
+                : compressedData;
+            song.Data = updatedData;
+            song.FileName = ImageCompressionService.GetCompressedFileName(song.FileName);
         }
         catch (InvalidDataException)
         {
-            ModelState.AddModelError(string.Empty, "This PNG could not be compressed.");
-            return View(nameof(PngEditor), new PngEditorViewModel
+            ModelState.AddModelError(string.Empty, "This image could not be compressed.");
+            return View(nameof(ImageEditor), new ImageEditorViewModel
             {
                 FileName = song.FileName,
-                CompressionEffort = compressionEffort
+                CompressionStrength = compressionStrength,
+                IsPng = extension.Equals(".png", StringComparison.OrdinalIgnoreCase),
+                IsHeif = ImageCompressionService.IsHeifExtension(extension)
             });
         }
 
-        return RedirectToAction(nameof(PngEditor), new { compressionEffort });
+        return RedirectToAction(nameof(ImageEditor), new { compressionStrength });
     }
 
     public IActionResult Download()

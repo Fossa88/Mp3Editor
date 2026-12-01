@@ -10,7 +10,7 @@
 
     @* Main card: "Please select a file" -> shows the file name as a chip once picked *@
     <section class="modal-card">
-        <p class="eyebrow">Step 1 of 3</p>
+        <p class="eyebrow">Step 1 · Upload</p>
         <h1>Insert file</h1>
         <p class="lede" id="hint">Please select a file</p>
         <span class="chip" id="chip" hidden></span>
@@ -34,7 +34,7 @@
         <h2 id="pickerTitle">Select file</h2>
 
         <label class="dropzone">
-            <input asp-for="File" type="file" accept=".mp3" class="sr-only" />
+            <input asp-for="File" type="file" accept=".mp3,.png,.jpg,.jpeg,.heif,.heic" class="sr-only" />
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 15V3" />
@@ -42,7 +42,7 @@
                 <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
             </svg>
             <strong id="dropText">Upload File</strong>
-            <span class="dropzone-hint">.mp3 only</span>
+            <span class="dropzone-hint">MP3, PNG, JPG or HEIF/HEIC</span>
         </label>
 
         <div class="actions">

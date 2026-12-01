@@ -5,20 +5,34 @@
    cream paper, Gaegu hand-written font, dark-ink borders and hard offset shadows. */
 
 :root {
-    --cream: #f9f6f1;     /* page background */
-    --paper: #eeebe4;     /* soft cards, hover */
-    --ink: #473c21;       /* text, dark buttons, card borders */
-    --brown: #887445;     /* secondary text, dark-button hover */
-    --olive: #998350;     /* outline buttons */
-    --sand: #bca880;      /* input + soft card borders */
-    --shadow: #b39e6c;    /* hard offset shadow */
-    --line: #ddd5c3;      /* dividers */
-    --badge: #cbbe9f;     /* step number circles */
+    --cream: #f9f6f1;
+    /* page background */
+    --paper: #eeebe4;
+    /* soft cards, hover */
+    --ink: #473c21;
+    /* text, dark buttons, card borders */
+    --brown: #887445;
+    /* secondary text, dark-button hover */
+    --olive: #998350;
+    /* outline buttons */
+    --sand: #bca880;
+    /* input + soft card borders */
+    --shadow: #b39e6c;
+    /* hard offset shadow */
+    --line: #ddd5c3;
+    /* dividers */
+    --badge: #cbbe9f;
+    /* step number circles */
     --font: "Gaegu", sans-serif;
 }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
 
 .sr-only {
     position: absolute;
@@ -39,7 +53,8 @@ body {
     min-height: 100vh;
     margin: 0;
     font-family: var(--font);
-    font-size: 1.5rem;            /* Gaegu runs small, so everything is scaled up 1.5x */
+    font-size: 1.5rem;
+    /* Gaegu runs small, so everything is scaled up 1.5x */
     line-height: 1.4;
     color: var(--ink);
     background: var(--cream);
@@ -47,7 +62,9 @@ body {
     text-rendering: optimizeLegibility;
 }
 
-main { flex: 1; }
+main {
+    flex: 1;
+}
 
 /* Centred card screens (log in, insert file, recompiled) */
 body.backdrop main {
@@ -56,7 +73,9 @@ body.backdrop main {
     justify-content: center;
     padding: 2rem 1.25rem 4rem;
 }
-body.backdrop main > * {         /* lets long file names shrink instead of widening the card */
+
+body.backdrop main>* {
+    /* lets long file names shrink instead of widening the card */
     width: 100%;
     max-width: 30rem;
     min-width: 0;
@@ -70,7 +89,11 @@ body.page main {
     padding: 0 1.25rem 4rem;
 }
 
-h1, h2, h3 { font-weight: 400; }
+h1,
+h2,
+h3 {
+    font-weight: 400;
+}
 
 /* ---------- Header + hippo home button ---------- */
 .site-header {
@@ -92,13 +115,20 @@ h1, h2, h3 { font-weight: 400; }
     text-decoration: none;
     border-radius: 1rem;
 }
+
 .home-button-img {
     width: auto;
     height: 4.5rem;
     transition: transform .2s ease;
 }
-.home-button:hover .home-button-img { transform: scale(1.08) rotate(-4deg); }
-.home-button:active .home-button-img { transform: scale(.95); }
+
+.home-button:hover .home-button-img {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.home-button:active .home-button-img {
+    transform: scale(.95);
+}
 
 .wordmark {
     font-size: 1.875rem;
@@ -110,7 +140,10 @@ h1, h2, h3 { font-weight: 400; }
     align-items: center;
     gap: .75rem;
 }
-.site-nav form { margin: 0; }
+
+.site-nav form {
+    margin: 0;
+}
 
 /* Rounded nav buttons */
 .pill {
@@ -131,15 +164,47 @@ h1, h2, h3 { font-weight: 400; }
     cursor: pointer;
     transition: background-color .15s ease;
 }
-.pill:hover { background: var(--paper); }
-.pill[aria-current="page"] { background: var(--paper); border-color: var(--ink); }
-.pill-dark { color: var(--cream); background: var(--ink); border-color: var(--ink); }
-.pill-dark:hover { background: var(--brown); }
-.pill-sm { min-height: 2.25rem; padding: 0 .9rem; font-size: 1.125rem; }
 
-.user-pill { max-width: 14rem; padding-left: .25rem; cursor: default; }
-.user-pill:hover { background: transparent; }
-.user-name { overflow: hidden; text-overflow: ellipsis; }
+.pill:hover {
+    background: var(--paper);
+}
+
+.pill[aria-current="page"] {
+    background: var(--paper);
+    border-color: var(--ink);
+}
+
+.pill-dark {
+    color: var(--cream);
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.pill-dark:hover {
+    background: var(--brown);
+}
+
+.pill-sm {
+    min-height: 2.25rem;
+    padding: 0 .9rem;
+    font-size: 1.125rem;
+}
+
+.user-pill {
+    max-width: 14rem;
+    padding-left: .25rem;
+    cursor: default;
+}
+
+.user-pill:hover {
+    background: transparent;
+}
+
+.user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .avatar {
     display: grid;
     place-items: center;
@@ -161,12 +226,14 @@ h1, h2, h3 { font-weight: 400; }
     text-transform: uppercase;
     color: var(--brown);
 }
+
 .lede {
     margin: .75rem 0 0;
     font-size: 1.3125rem;
     line-height: 1.6;
     color: var(--brown);
 }
+
 .text-link {
     font-size: 1.3125rem;
     color: var(--ink);
@@ -185,14 +252,29 @@ h1, h2, h3 { font-weight: 400; }
     border-radius: 0;
     box-shadow: 7px 7px 0 var(--shadow);
 }
-.modal-card .eyebrow { padding-right: 3rem; }    /* room for the close button */
-.modal-card h1 { margin: .5rem 0 0; font-size: 3rem; line-height: 1.05; }
-.modal-card h2 { margin: .5rem 0 0; font-size: 2.25rem; line-height: 1.1; }
+
+.modal-card .eyebrow {
+    padding-right: 3rem;
+}
+
+/* room for the close button */
+.modal-card h1 {
+    margin: .5rem 0 0;
+    font-size: 3rem;
+    line-height: 1.05;
+}
+
+.modal-card h2 {
+    margin: .5rem 0 0;
+    font-size: 2.25rem;
+    line-height: 1.1;
+}
 
 dialog.modal-card {
     max-width: min(30rem, calc(100% - 2.5rem));
     margin: auto;
 }
+
 dialog::backdrop {
     background: rgba(28, 25, 23, .35);
     backdrop-filter: blur(2px);
@@ -213,10 +295,16 @@ dialog::backdrop {
     border-radius: 999px;
     cursor: pointer;
 }
-.close:hover { background: var(--paper); }
+
+.close:hover {
+    background: var(--paper);
+}
 
 /* Cloud standing on top of the "File Recompiled" card */
-.has-mascot { margin-top: 9rem; }
+.has-mascot {
+    margin-top: 9rem;
+}
+
 .card-mascot {
     position: absolute;
     top: -9.5rem;
@@ -233,7 +321,9 @@ label {
     font-size: 1.3125rem;
 }
 
-input[type=text], input[type=email], input[type=password] {
+input[type=text],
+input[type=email],
+input[type=password] {
     width: 100%;
     padding: .5rem .875rem;
     font: inherit;
@@ -243,7 +333,12 @@ input[type=text], input[type=email], input[type=password] {
     border-radius: 0;
     outline: none;
 }
-input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { border-color: var(--ink); }
+
+input[type=text]:focus,
+input[type=email]:focus,
+input[type=password]:focus {
+    border-color: var(--ink);
+}
 
 /* Square buttons with a hard shadow (cards and forms) */
 .btn {
@@ -264,25 +359,69 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     cursor: pointer;
     transition: background-color .15s ease, transform .1s ease, box-shadow .1s ease;
 }
-.btn:hover { background: var(--paper); }
+
+.btn:hover {
+    background: var(--paper);
+}
+
 .btn-dark {
     color: var(--cream);
     background: var(--ink);
     border-color: var(--ink);
     box-shadow: 3px 3px 0 var(--shadow);
 }
-.btn-dark:hover { background: var(--brown); }
-.btn-dark:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-dark:disabled:hover { background: var(--ink); }
-.btn-dark:disabled:active { transform: none; box-shadow: 3px 3px 0 var(--shadow); }
-.btn-sm { min-height: 2.5rem; padding: .25rem 1rem; font-size: 1.125rem; }
-.btn-lg { min-height: 3.25rem; padding: .75rem 1.75rem; font-size: 1.5rem; }
-.btn-block { width: 100%; margin-top: 1.75rem; }
-.pill-shape { border-radius: 999px; }
 
-.btn:focus-visible, .pill:focus-visible, .close:focus-visible, .home-button:focus-visible,
-.text-link:focus-visible, .switch-link a:focus-visible, .dropzone:focus-within {
+.btn-dark:hover {
+    background: var(--brown);
+}
+
+.btn-dark:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--shadow);
+}
+
+.btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.btn-dark:disabled:hover {
+    background: var(--ink);
+}
+
+.btn-dark:disabled:active {
+    transform: none;
+    box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.btn-sm {
+    min-height: 2.5rem;
+    padding: .25rem 1rem;
+    font-size: 1.125rem;
+}
+
+.btn-lg {
+    min-height: 3.25rem;
+    padding: .75rem 1.75rem;
+    font-size: 1.5rem;
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 1.75rem;
+}
+
+.pill-shape {
+    border-radius: 999px;
+}
+
+.btn:focus-visible,
+.pill:focus-visible,
+.close:focus-visible,
+.home-button:focus-visible,
+.text-link:focus-visible,
+.switch-link a:focus-visible,
+.dropzone:focus-within {
     outline: 2px solid var(--ink);
     outline-offset: 4px;
 }
@@ -295,8 +434,16 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     margin-top: 2rem;
 }
 
-.switch-link { margin: 1.75rem 0 0; font-size: 1.3125rem; color: var(--brown); }
-.switch-link a { color: var(--ink); text-underline-offset: 4px; }
+.switch-link {
+    margin: 1.75rem 0 0;
+    font-size: 1.3125rem;
+    color: var(--brown);
+}
+
+.switch-link a {
+    color: var(--ink);
+    text-underline-offset: 4px;
+}
 
 /* ---------- Errors (validation summary + field errors) ---------- */
 .error {
@@ -308,9 +455,18 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     background: #fef2f2;
     border: 1px solid #fca5a5;
 }
-.error ul { margin: 0; padding: 0; list-style: none; }
+
+.error ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 /* ASP.NET adds these classes when there is no error: hide the empty box (must come after .error) */
-.error.validation-summary-valid, .error.field-validation-valid { display: none; }
+.error.validation-summary-valid,
+.error.field-validation-valid {
+    display: none;
+}
 
 /* ---------- File name chip + Upload File box ---------- */
 .chip {
@@ -327,7 +483,9 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     border: 2px solid var(--olive);
     border-radius: 999px;
 }
-.chip::before {               /* little music note */
+
+.chip::before {
+    /* little music note */
     content: "";
     display: inline-block;
     width: 1rem;
@@ -354,8 +512,16 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease;
 }
-.dropzone:hover { background: var(--paper); border-color: var(--olive); }
-.dropzone-hint { font-size: 1.125rem; color: var(--brown); }
+
+.dropzone:hover {
+    background: var(--paper);
+    border-color: var(--olive);
+}
+
+.dropzone-hint {
+    font-size: 1.125rem;
+    color: var(--brown);
+}
 
 /* ---------- Metadata page ---------- */
 .sheet {
@@ -366,6 +532,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     border: 2px solid var(--ink);
     box-shadow: 7px 7px 0 var(--shadow);
 }
+
 .file-name {
     margin: .5rem 0 0;
     font-size: 2.8125rem;
@@ -373,7 +540,11 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     overflow-wrap: anywhere;
 }
 
-.fields { display: grid; gap: 1rem; margin-top: 2rem; }
+.fields {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+}
 
 .field-card {
     padding: 1.25rem 1.5rem;
@@ -381,6 +552,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     border: 2px solid var(--sand);
     border-radius: 1.5rem;
 }
+
 .field-card h2 {
     margin: 0;
     font-size: 1.125rem;
@@ -388,19 +560,42 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     text-transform: uppercase;
     color: var(--brown);
 }
+
 .field-row {
     display: flex;
-    flex-wrap: wrap;              /* long values push the Edit button onto its own line */
+    flex-wrap: wrap;
+    /* long values push the Edit button onto its own line */
     align-items: center;
     gap: .5rem 1rem;
     margin-top: .25rem;
 }
-.field-row .pill { margin-left: auto; }
-.field-value { min-width: 0; margin: 0; font-size: 1.875rem; overflow-wrap: anywhere; }
-.field-value.is-empty { color: var(--brown); }
 
-.edit-row { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: .75rem; }
-.edit-row input { flex: 1 1 14rem; min-width: 0; }
+.field-row .pill {
+    margin-left: auto;
+}
+
+.field-value {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.875rem;
+    overflow-wrap: anywhere;
+}
+
+.field-value.is-empty {
+    color: var(--brown);
+}
+
+.edit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .625rem;
+    margin-top: .75rem;
+}
+
+.edit-row input {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
 
 .sheet-actions {
     display: flex;
@@ -417,6 +612,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     gap: 3rem;
     padding: 2.5rem 0 4rem;
 }
+
 .hero-title {
     max-width: 36rem;
     margin: 0;
@@ -424,6 +620,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     line-height: 1.05;
     letter-spacing: -.01em;
 }
+
 .hero-lede {
     max-width: 36rem;
     margin: 1.5rem 0 0;
@@ -431,6 +628,7 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     line-height: 1.5;
     color: var(--brown);
 }
+
 .hero-cta {
     display: flex;
     flex-wrap: wrap;
@@ -438,21 +636,54 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     gap: 1rem 1.5rem;
     margin-top: 2.25rem;
 }
-.hero-note { margin: 1.75rem 0 0; font-size: 1.3125rem; color: var(--brown); }
-.hero-art { display: flex; justify-content: center; }
-.hero-art img { width: 100%; max-width: 18rem; height: auto; }
 
-.how { padding: 4rem 0; border-top: 1px solid var(--line); }
-.how-head { max-width: 48rem; margin: 0 auto; text-align: center; }
-.how-head h2 { margin: 1rem 0 0; font-size: 2.8125rem; line-height: 1.15; }
+.hero-note {
+    margin: 1.75rem 0 0;
+    font-size: 1.3125rem;
+    color: var(--brown);
+}
 
-.steps { display: grid; gap: 1rem; margin-top: 2.5rem; }
+.hero-art {
+    display: flex;
+    justify-content: center;
+}
+
+.hero-art img {
+    width: 100%;
+    max-width: 18rem;
+    height: auto;
+}
+
+.how {
+    padding: 4rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.how-head {
+    max-width: 48rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.how-head h2 {
+    margin: 1rem 0 0;
+    font-size: 2.8125rem;
+    line-height: 1.15;
+}
+
+.steps {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
 .step-card {
     padding: 1.5rem;
     background: var(--paper);
     border: 2px solid var(--sand);
     border-radius: 1.5rem;
 }
+
 .step-number {
     display: grid;
     place-items: center;
@@ -463,8 +694,19 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     border: 1px solid var(--ink);
     border-radius: 999px;
 }
-.step-card h3 { margin: 1.25rem 0 0; font-size: 1.875rem; line-height: 1.2; }
-.step-card p { margin: .75rem 0 0; font-size: 1.3125rem; line-height: 1.5; color: var(--brown); }
+
+.step-card h3 {
+    margin: 1.25rem 0 0;
+    font-size: 1.875rem;
+    line-height: 1.2;
+}
+
+.step-card p {
+    margin: .75rem 0 0;
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    color: var(--brown);
+}
 
 .site-footer {
     display: flex;
@@ -476,38 +718,101 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
     color: var(--brown);
     border-top: 1px solid var(--line);
 }
-.site-footer .wordmark { font-size: 1.5rem; }
+
+.site-footer .wordmark {
+    font-size: 1.5rem;
+}
 
 /* ---------- Bigger screens ---------- */
 @media (min-width: 640px) {
-    .site-header { padding: 1.75rem 2.5rem; }
-    body.page main { padding: 0 2.5rem 5rem; }
-    .wordmark { font-size: 2.25rem; }
-    .hero-title { font-size: 3.75rem; }
-    .hero-art img { max-width: 24rem; }
-    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 3rem; }
-    .step-card { padding: 1.75rem; }
-    .how-head h2 { font-size: 3.375rem; }
+    .site-header {
+        padding: 1.75rem 2.5rem;
+    }
+
+    body.page main {
+        padding: 0 2.5rem 5rem;
+    }
+
+    .wordmark {
+        font-size: 2.25rem;
+    }
+
+    .hero-title {
+        font-size: 3.75rem;
+    }
+
+    .hero-art img {
+        max-width: 24rem;
+    }
+
+    .steps {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-top: 3rem;
+    }
+
+    .step-card {
+        padding: 1.75rem;
+    }
+
+    .how-head h2 {
+        font-size: 3.375rem;
+    }
 }
 
 @media (min-width: 1024px) {
-    .hero { grid-template-columns: 1.05fr .95fr; gap: 4rem; padding: 4rem 0 5rem; }
-    .hero-title { font-size: 4.5rem; }
-    .hero-art img { max-width: 28rem; }
+    .hero {
+        grid-template-columns: 1.05fr .95fr;
+        gap: 4rem;
+        padding: 4rem 0 5rem;
+    }
+
+    .hero-title {
+        font-size: 4.5rem;
+    }
+
+    .hero-art img {
+        max-width: 28rem;
+    }
 }
 
 /* ---------- Small phones ---------- */
 @media (max-width: 639px) {
-    .hide-sm { display: none; }
-    .home-button-img { height: 3.75rem; }
-    .modal-card { padding: 1.75rem; }
-    .sheet { padding: 1.5rem 1.25rem; }
-    .field-card { padding: 1rem 1.25rem; }
-    .field-value { font-size: 1.6875rem; }
-    .modal-card h1 { font-size: 2.5rem; }
-    .file-name { font-size: 2.25rem; }
+    .hide-sm {
+        display: none;
+    }
+
+    .home-button-img {
+        height: 3.75rem;
+    }
+
+    .modal-card {
+        padding: 1.75rem;
+    }
+
+    .sheet {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .field-card {
+        padding: 1rem 1.25rem;
+    }
+
+    .field-value {
+        font-size: 1.6875rem;
+    }
+
+    .modal-card h1 {
+        font-size: 2.5rem;
+    }
+
+    .file-name {
+        font-size: 2.25rem;
+    }
 }
+
 @media (max-width: 479px) {
+
     /* keep just the hippo; the name stays readable for screen readers */
     .site-header .wordmark {
         position: absolute;
@@ -517,10 +822,63 @@ input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { bo
         clip-path: inset(50%);
         white-space: nowrap;
     }
-    .user-pill { max-width: 8.5rem; }
+
+    .user-pill {
+        max-width: 8.5rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .home-button-img, .btn, .pill, .dropzone { transition: none; }
-    .home-button:hover .home-button-img, .btn-dark:active { transform: none; }
+
+    .home-button-img,
+    .btn,
+    .pill,
+    .dropzone {
+        transition: none;
+    }
+
+    .home-button:hover .home-button-img,
+    .btn-dark:active {
+        transform: none;
+    }
+}
+
+
+/* ---------- Image editor page (PNG / JPG / HEIF) ---------- */
+.image-compression,
+.image-preview {
+    margin-top: 1.5rem;
+}
+
+.strength-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: .75rem 0 .25rem;
+}
+
+.strength-label output {
+    font-size: 1.875rem;
+}
+
+.image-compression input[type=range] {
+    display: block;
+    width: 100%;
+    margin: .5rem 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+}
+
+.image-compression input[type=range]:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+}
+
+.image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: .75rem auto 0;
+    background: #fff;
+    border: 2px solid var(--sand);
 }
