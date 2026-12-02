@@ -1,3 +1,6 @@
+// author: Jay, Josh
+// I would like to acknowledge that we partially had the help of ai usage for this section of code.
+
 namespace Mp3Editor.Services;
 
 // Details read from / written to a file. Album and the rest are optional because
